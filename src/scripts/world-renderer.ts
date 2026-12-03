@@ -31,7 +31,7 @@ export async function createWorldRenderer(canvas: HTMLCanvasElement, options: Op
   let portraitDistance = options.pose.portraitDistance ?? 1;
   let desiredPortraitDistance = portraitDistance;
   let width = 1, height = 1, portrait = false, frame = 0, previousTime = 0;
-  let active = true, frozen = false, disposed = false;
+  let active = false, disposed = false;
   let pointerX = 0, pointerY = 0, offsetX = 0, offsetY = 0;
   const pointer = new THREE.Vector2();
   const raycaster = new THREE.Raycaster();
@@ -86,13 +86,11 @@ export async function createWorldRenderer(canvas: HTMLCanvasElement, options: Op
     const dt = Math.min((time - previousTime) / 1000 || .016, .05);
     previousTime = time;
     const easing = 1 - Math.exp(-dt * 8.5);
-    if (!frozen) {
-      position.lerp(destination, easing); target.lerp(lookDestination, easing);
-      camera.fov += (desiredFov - camera.fov) * easing;
-      portraitDistance += (desiredPortraitDistance - portraitDistance) * easing;
-      offsetX += (pointerX - offsetX) * easing;
-      offsetY += (pointerY - offsetY) * easing;
-    }
+    position.lerp(destination, easing); target.lerp(lookDestination, easing);
+    camera.fov += (desiredFov - camera.fov) * easing;
+    portraitDistance += (desiredPortraitDistance - portraitDistance) * easing;
+    offsetX += (pointerX - offsetX) * easing;
+    offsetY += (pointerY - offsetY) * easing;
     const lift = portrait ? portraitDistance : Math.max(1, .78 / camera.aspect);
     camera.position.copy(target).add(position.clone().sub(target).multiplyScalar(lift));
     camera.position.x += offsetX; camera.position.y += offsetY;
@@ -108,7 +106,7 @@ export async function createWorldRenderer(canvas: HTMLCanvasElement, options: Op
       || Math.abs(camera.fov - desiredFov) > .005
       || Math.abs(portraitDistance - desiredPortraitDistance) > .0005
       || Math.abs(pointerX - offsetX) + Math.abs(pointerY - offsetY) > .0005;
-    if (moving && !frozen) frame = requestAnimationFrame(draw);
+    if (moving) frame = requestAnimationFrame(draw);
   }
   function requestDraw() {
     if (!frame && active && !disposed) frame = requestAnimationFrame(draw);
@@ -143,7 +141,7 @@ export async function createWorldRenderer(canvas: HTMLCanvasElement, options: Op
     return worldZones.some(item => item.id === zone) && options.canSelect(zone) ? zone : null;
   }
   const onMove = (event: PointerEvent) => {
-    if (event.pointerType !== 'mouse' || frozen) return;
+    if (event.pointerType !== 'mouse' || !active) return;
     const rect = canvas.getBoundingClientRect();
     pointerX = ((event.clientX - rect.left) / rect.width - .5) * .13;
     pointerY = ((event.clientY - rect.top) / rect.height - .5) * -.07;
@@ -173,8 +171,6 @@ export async function createWorldRenderer(canvas: HTMLCanvasElement, options: Op
   resize();
   try { await renderer.compileAsync(scene, camera); }
   catch (error) { dispose(); throw error; }
-  requestDraw();
-
   function dispose() {
     if (disposed) return;
     disposed = true; cancelAnimationFrame(frame); observer.disconnect();
@@ -194,15 +190,24 @@ export async function createWorldRenderer(canvas: HTMLCanvasElement, options: Op
     textures.forEach(texture => texture.dispose());
     environment.dispose(); renderer.dispose();
   }
+  function setPose(pose: WorldPose, instant = false) {
+    destination.set(...pose.position); lookDestination.set(...pose.target); desiredFov = pose.fov;
+    desiredPortraitDistance = pose.portraitDistance ?? 1;
+    if (instant) { position.copy(destination); target.copy(lookDestination); camera.fov = desiredFov; portraitDistance = desiredPortraitDistance; }
+    requestDraw();
+  }
   return {
     setHighlight,
-    setPose(pose: WorldPose, instant = false) {
-      destination.set(...pose.position); lookDestination.set(...pose.target); desiredFov = pose.fov;
-      desiredPortraitDistance = pose.portraitDistance ?? 1;
-      if (instant) { position.copy(destination); target.copy(lookDestination); camera.fov = desiredFov; portraitDistance = desiredPortraitDistance; }
-      requestDraw();
+    setPose,
+    paintFirstFrame(pose: WorldPose) {
+      active = false;
+      cancelAnimationFrame(frame);
+      frame = 0;
+      pointerX = pointerY = offsetX = offsetY = 0;
+      setPose(pose, true);
+      active = true;
+      draw(performance.now());
     },
-    setFrozen(value: boolean) { frozen = value; if (value) { pointerX = offsetX; pointerY = offsetY; } requestDraw(); },
     setActive(value: boolean) { active = value; if (!value) { cancelAnimationFrame(frame); frame = 0; } else { previousTime = performance.now(); requestDraw(); } },
     dispose
   };

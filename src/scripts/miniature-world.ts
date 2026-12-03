@@ -18,11 +18,10 @@ function initialiseWorld(stage: HTMLElement, canvas: HTMLCanvasElement, tour: HT
   const hotspots = Array.from(hotspotContainer.querySelectorAll<HTMLAnchorElement>('[data-world-open]'));
   const poster = stage.querySelector<HTMLImageElement>('[data-world-poster] img')!;
   const posterSource = stage.querySelector<HTMLSourceElement>('[data-world-poster] source')!;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const connection = (navigator as Navigator & {connection?: {saveData?: boolean}}).connection;
-  let enabled = !connection?.saveData;
-  let motionAllowed = !reduced.matches;
-  let paused = false, loading = false, failed = false, visible = true, scrollFrame = 0;
+  const motionPreferenceKey = 'jfc-studio-motion';
+  let enabled = true;
+  try { enabled = localStorage.getItem(motionPreferenceKey) !== 'off'; } catch { /* Optional persistence. */ }
+  let loading = false, failed = false, visible = false, scrollFrame = 0;
   let active: WorldBeat = 'arrival';
   let inspected: WorldZone | null = null;
   let origin: HTMLElement | null = null;
@@ -34,13 +33,13 @@ function initialiseWorld(stage: HTMLElement, canvas: HTMLCanvasElement, tour: HT
 
   function updateMotion() {
     motionButton.hidden = failed;
-    const label = loading ? 'Loading world…' : !enabled ? 'Load 3D studio' : !motionAllowed ? 'Play motion' : paused ? 'Resume motion' : 'Pause motion';
-    motionLabel.textContent = label; motionButton.setAttribute('aria-label', label);
-    motionButton.disabled = loading;
-    stage.setAttribute('aria-busy', String(loading));
-    if (hint) hint.textContent = engine && enabled && !failed ? 'Scroll to explore. Select + for a closer look.' : 'Scroll through the studio.';
-    stage.dataset.motion = !enabled || !motionAllowed || paused ? 'paused' : 'playing';
-    engine?.setFrozen(paused || !motionAllowed || !enabled);
+    const label = enabled ? 'Stop motion' : 'Play motion';
+    motionLabel.textContent = label;
+    motionButton.setAttribute('aria-label', label);
+    const ready = stage.dataset.worldState === 'ready';
+    if (hint) hint.textContent = 'Scroll to explore. Select + for a closer look.';
+    stage.dataset.motion = enabled && !failed ? 'playing' : 'paused';
+    hotspotContainer.hidden = !ready;
   }
   function setPoster(beat: WorldBeat) {
     if (posterBeat === beat) return;
@@ -73,9 +72,7 @@ function initialiseWorld(stage: HTMLElement, canvas: HTMLCanvasElement, tour: HT
     const inspectedChapter = inspected && measured.find(chapter => chapter.id === inspected);
     if (inspectedChapter && (y + innerHeight*.45 < inspectedChapter.top || y > inspectedChapter.bottom - innerHeight*.25)) closeInspection(false, false);
     setPoster(inspected ?? active);
-    const previousPose = currentPose;
     if (inspected) currentPose = worldInspectionPoses[inspected];
-    else if (!motionAllowed) currentPose = worldPoses[active];
     else {
       const rightIndex = measured.findIndex(chapter => chapter.top > y + 80);
       if (rightIndex < 0) currentPose = worldPoses.systems;
@@ -87,7 +84,7 @@ function initialiseWorld(stage: HTMLElement, canvas: HTMLCanvasElement, tour: HT
         currentPose = interpolate(worldPoses[left.id], worldPoses[right.id], eased);
       }
     }
-    if (!paused && enabled && (motionAllowed || currentPose !== previousPose)) engine?.setPose(currentPose, !motionAllowed);
+    if (stage.dataset.worldState === 'ready') engine?.setPose(currentPose);
     for (const hotspot of hotspots) {
       const show = active === 'arrival' || hotspot.dataset.worldOpen === active;
       hotspot.dataset.available = String(show && !inspected);
@@ -117,7 +114,7 @@ function initialiseWorld(stage: HTMLElement, canvas: HTMLCanvasElement, tour: HT
       details.querySelector<HTMLElement>('summary')?.focus({preventScroll:true});
     }
     setPoster(zone); currentPose = worldInspectionPoses[zone];
-    engine?.setPose(currentPose, paused || !motionAllowed || !enabled);
+    if (stage.dataset.worldState === 'ready') engine?.setPose(currentPose);
     measure();
   }
   function closeInspection(restoreFocus = true, useBack = true) {
@@ -177,11 +174,35 @@ function initialiseWorld(stage: HTMLElement, canvas: HTMLCanvasElement, tour: HT
   }
   window.addEventListener('popstate', syncHistory); window.addEventListener('hashchange', syncHistory);
 
+  function useStill(failure = false) {
+    failed ||= failure;
+    stage.dataset.worldState = 'static';
+    engine?.setActive(false);
+    status.textContent = failure ? 'The still view is available. All stories and contact links work below.' : '';
+    updateMotion();
+  }
+
+  function updateScene() {
+    if (!enabled || failed || !visible || document.hidden) {
+      engine?.setActive(false);
+      return;
+    }
+    if (!engine) { void load(); return; }
+    if (stage.dataset.worldState === 'ready') { engine.setActive(true); return; }
+    try {
+      engine.paintFirstFrame(currentPose);
+      stage.dataset.worldState = 'ready';
+      status.textContent = 'Interactive studio ready.';
+      updateMotion();
+    } catch {
+      engine.dispose();
+      useStill(true);
+    }
+  }
+
   async function load() {
     if (!enabled || engine || loading || failed) return;
-    loading = true; stage.dataset.worldState = 'loading';
-    status.textContent = 'Loading the interactive studio. The stories and contact links are ready below.';
-    updateMotion();
+    loading = true;
     try {
       const { createWorldRenderer } = await import('./world-renderer');
       engine = await createWorldRenderer(canvas, {
@@ -197,39 +218,26 @@ function initialiseWorld(stage: HTMLElement, canvas: HTMLCanvasElement, tour: HT
         },
         canSelect(zone) { return !inspected && (active === 'arrival' || active === zone); },
         onSelect(zone) { openInspection(zone, hotspots.find(item => item.dataset.worldOpen === zone) ?? null, true, true); },
-        onFailure() { failed = true; stage.dataset.worldState = 'static'; hotspotContainer.hidden = true; status.textContent = 'Showing the still view. All stories and contact links are available below.'; updateMotion(); }
+        onFailure() { useStill(true); }
       });
-      stage.dataset.worldState = enabled ? 'ready' : 'static';
-      hotspotContainer.hidden = !enabled;
-      engine.setFrozen(paused || !motionAllowed || !enabled); engine.setActive(visible && !document.hidden);
-      engine.setPose(currentPose, true);
-      status.textContent = 'Interactive studio ready.';
+      updateScene();
     } catch {
-      failed = true; stage.dataset.worldState = 'static';
-      status.textContent = 'The still view is available. All stories and contact links work below.';
-      updateMotion();
-    } finally { loading = false; updateMotion(); }
+      useStill(true);
+    } finally { loading = false; }
   }
+
   motionButton.addEventListener('click', () => {
-    if (!enabled) { enabled = true; paused = false; stage.dataset.worldState = engine ? 'ready' : 'loading'; hotspotContainer.hidden = !engine; load(); }
-    else if (!motionAllowed) { motionAllowed = true; paused = false; }
-    else paused = !paused;
-    updateMotion();
-    if (!paused) { updateScroll(); engine?.setPose(currentPose, !motionAllowed); }
-  });
-  reduced.addEventListener('change', () => {
-    motionAllowed = !reduced.matches;
-    updateMotion();
-    updateScroll();
-    if (enabled && !motionAllowed) engine?.setPose(currentPose, true);
+    enabled = !enabled;
+    try { localStorage.setItem(motionPreferenceKey, enabled ? 'on' : 'off'); } catch { /* Optional persistence. */ }
+    if (enabled) { updateMotion(); updateScene(); }
+    else useStill();
   });
   const visibility = new IntersectionObserver(entries => {
     visible = entries[0].isIntersecting;
-    engine?.setActive(visible && !document.hidden);
-    if (visible) load();
+    updateScene();
   }, {threshold:0});
   visibility.observe(tour);
-  document.addEventListener('visibilitychange', () => engine?.setActive(visible && !document.hidden));
+  document.addEventListener('visibilitychange', updateScene);
   window.addEventListener('scroll', scheduleScroll, {passive:true});
   window.addEventListener('resize', measure);
   document.addEventListener('toggle', measure, true);

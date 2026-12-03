@@ -1,5 +1,5 @@
 ---
-import { Plus, Pause, Play } from '@lucide/astro';
+import { Plus, Square, Play } from '@lucide/astro';
 import { worldZones } from '../data/world';
 import { worldRevision } from '../data/world-assets';
 ---
@@ -15,7 +15,7 @@ import { worldRevision } from '../data/world-assets';
     </div>
     <div class="world-stage-controls">
       <span class="world-caption" data-world-hint>Scroll through the studio.</span>
-      <button type="button" class="world-motion" data-world-motion hidden aria-label="Pause world motion"><Pause size={13} data-pause-icon aria-hidden="true" /><Play size={13} data-play-icon aria-hidden="true" /><span data-world-motion-label>Pause motion</span></button>
+      <button type="button" class="world-motion" data-world-motion hidden aria-label="Stop motion"><Square size={13} data-stop-icon aria-hidden="true" /><Play size={13} data-play-icon aria-hidden="true" /><span data-world-motion-label>Stop motion</span></button>
     </div>
     <p class="sr-only" data-world-status role="status"></p>
   </div>
