@@ -20,7 +20,8 @@ function initialiseWorld(stage: HTMLElement, canvas: HTMLCanvasElement, tour: HT
   const posterSource = stage.querySelector<HTMLSourceElement>('[data-world-poster] source')!;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const connection = (navigator as Navigator & {connection?: {saveData?: boolean}}).connection;
-  let enabled = !reduced.matches && !connection?.saveData;
+  let enabled = !connection?.saveData;
+  let motionAllowed = !reduced.matches;
   let paused = false, loading = false, failed = false, visible = true, scrollFrame = 0;
   let active: WorldBeat = 'arrival';
   let inspected: WorldZone | null = null;
@@ -33,13 +34,13 @@ function initialiseWorld(stage: HTMLElement, canvas: HTMLCanvasElement, tour: HT
 
   function updateMotion() {
     motionButton.hidden = failed;
-    const label = loading ? 'Loading world…' : !enabled ? 'Enable motion' : paused ? 'Resume motion' : 'Pause motion';
+    const label = loading ? 'Loading world…' : !enabled ? 'Load 3D studio' : !motionAllowed ? 'Play motion' : paused ? 'Resume motion' : 'Pause motion';
     motionLabel.textContent = label; motionButton.setAttribute('aria-label', label);
     motionButton.disabled = loading;
     stage.setAttribute('aria-busy', String(loading));
     if (hint) hint.textContent = engine && enabled && !failed ? 'Scroll to explore. Select + for a closer look.' : 'Scroll through the studio.';
-    stage.dataset.motion = !enabled || paused ? 'paused' : 'playing';
-    engine?.setFrozen(paused || !enabled);
+    stage.dataset.motion = !enabled || !motionAllowed || paused ? 'paused' : 'playing';
+    engine?.setFrozen(paused || !motionAllowed || !enabled);
   }
   function setPoster(beat: WorldBeat) {
     if (posterBeat === beat) return;
@@ -72,7 +73,9 @@ function initialiseWorld(stage: HTMLElement, canvas: HTMLCanvasElement, tour: HT
     const inspectedChapter = inspected && measured.find(chapter => chapter.id === inspected);
     if (inspectedChapter && (y + innerHeight*.45 < inspectedChapter.top || y > inspectedChapter.bottom - innerHeight*.25)) closeInspection(false, false);
     setPoster(inspected ?? active);
+    const previousPose = currentPose;
     if (inspected) currentPose = worldInspectionPoses[inspected];
+    else if (!motionAllowed) currentPose = worldPoses[active];
     else {
       const rightIndex = measured.findIndex(chapter => chapter.top > y + 80);
       if (rightIndex < 0) currentPose = worldPoses.systems;
@@ -84,7 +87,7 @@ function initialiseWorld(stage: HTMLElement, canvas: HTMLCanvasElement, tour: HT
         currentPose = interpolate(worldPoses[left.id], worldPoses[right.id], eased);
       }
     }
-    if (!paused && enabled) engine?.setPose(currentPose);
+    if (!paused && enabled && (motionAllowed || currentPose !== previousPose)) engine?.setPose(currentPose, !motionAllowed);
     for (const hotspot of hotspots) {
       const show = active === 'arrival' || hotspot.dataset.worldOpen === active;
       hotspot.dataset.available = String(show && !inspected);
@@ -114,7 +117,7 @@ function initialiseWorld(stage: HTMLElement, canvas: HTMLCanvasElement, tour: HT
       details.querySelector<HTMLElement>('summary')?.focus({preventScroll:true});
     }
     setPoster(zone); currentPose = worldInspectionPoses[zone];
-    engine?.setPose(currentPose, paused || !enabled);
+    engine?.setPose(currentPose, paused || !motionAllowed || !enabled);
     measure();
   }
   function closeInspection(restoreFocus = true, useBack = true) {
@@ -198,7 +201,7 @@ function initialiseWorld(stage: HTMLElement, canvas: HTMLCanvasElement, tour: HT
       });
       stage.dataset.worldState = enabled ? 'ready' : 'static';
       hotspotContainer.hidden = !enabled;
-      engine.setFrozen(paused || !enabled); engine.setActive(visible && !document.hidden);
+      engine.setFrozen(paused || !motionAllowed || !enabled); engine.setActive(visible && !document.hidden);
       engine.setPose(currentPose, true);
       status.textContent = 'Interactive studio ready.';
     } catch {
@@ -209,15 +212,16 @@ function initialiseWorld(stage: HTMLElement, canvas: HTMLCanvasElement, tour: HT
   }
   motionButton.addEventListener('click', () => {
     if (!enabled) { enabled = true; paused = false; stage.dataset.worldState = engine ? 'ready' : 'loading'; hotspotContainer.hidden = !engine; load(); }
+    else if (!motionAllowed) { motionAllowed = true; paused = false; }
     else paused = !paused;
     updateMotion();
-    if (!paused) engine?.setPose(currentPose);
+    if (!paused) { updateScroll(); engine?.setPose(currentPose, !motionAllowed); }
   });
   reduced.addEventListener('change', () => {
-    enabled = !reduced.matches; paused = false;
-    stage.dataset.worldState = engine && enabled ? 'ready' : 'static';
-    hotspotContainer.hidden = !enabled || !engine;
-    updateMotion(); if (enabled) load();
+    motionAllowed = !reduced.matches;
+    updateMotion();
+    updateScroll();
+    if (enabled && !motionAllowed) engine?.setPose(currentPose, true);
   });
   const visibility = new IntersectionObserver(entries => {
     visible = entries[0].isIntersecting;
