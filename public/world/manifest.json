@@ -1,0 +1,58 @@
+{
+  "revision": "f0b953b49411",
+  "source": "Original Blender-authored miniature technical studio",
+  "illustrative": true,
+  "attribution": "Original geometry for Jake Fieldhouse. No third-party models or private photographs.",
+  "files": [
+    {
+      "file": "studio.gltf",
+      "bytes": 33216,
+      "sha256": "9739f7f400dde44af668ee5b48e7ba67e4c1f02c180c2da40ced78f55d787fb7"
+    },
+    {
+      "file": "studio.bin",
+      "bytes": 1680392,
+      "sha256": "52c5a1c8f1634ac98372e51be5d9c95c6af62eb752ea774cd4ddc864f8aa734e"
+    },
+    {
+      "file": "occlusion.jpg",
+      "bytes": 123813,
+      "sha256": "571800c7b4959aecf364fb732e680ae3fe4e67eab4569fb2adf492b7fd5172af"
+    },
+    {
+      "file": "overview.webp",
+      "bytes": 42670,
+      "sha256": "f5fcf259f832bfd967d1a28b2049b17f6b467ef9fa94fc108f676b8e4e73fd76",
+      "width": 1028,
+      "height": 736
+    },
+    {
+      "file": "portrait.webp",
+      "bytes": 22908,
+      "sha256": "1743e482c013017be2c5312389d3cc11801ba65c3248e35a572ae6dd953c9294",
+      "width": 630,
+      "height": 477
+    },
+    {
+      "file": "repair.webp",
+      "bytes": 63092,
+      "sha256": "40c0eb25bec3b845f24d548cf67828110f083e6d0cd55a14195988a1906c3eb3",
+      "width": 1101,
+      "height": 922
+    },
+    {
+      "file": "reuse.webp",
+      "bytes": 53328,
+      "sha256": "3892b445d8bcf9bba64f9134b1d6763f9bec277131e4dc8a28f074255343e9d8",
+      "width": 1086,
+      "height": 866
+    },
+    {
+      "file": "systems.webp",
+      "bytes": 61110,
+      "sha256": "79788811655d3a8a4c75aa68be3e22abb0947608e0e0a3c2435e09a41f7fbe34",
+      "width": 1200,
+      "height": 870
+    }
+  ]
+}

@@ -1,0 +1,197 @@
+---
+import { ArrowUpRight } from '@lucide/astro';
+import { publishedCaseStudies } from '../data/work';
+import CaseMedia from './CaseMedia.astro';
+
+const featuredCaseStudies = publishedCaseStudies.filter((item) => item.homepage.featured);
+---
+
+<section class="work-journey" id="work" aria-labelledby="work-journey-title">
+  <header class="work-journey__header">
+    <h2 id="work-journey-title">What this looks like in practice.</h2>
+    <div>
+      <p>I work out what matters, keep what already works and build the part that is missing.</p>
+      <a href="/work/">Read the full case studies <ArrowUpRight size={16} stroke-width={1.8} aria-hidden="true" /></a>
+    </div>
+  </header>
+
+  <div class="work-journey__stories">
+    {featuredCaseStudies.map((item) => (
+      <article class="work-story" data-work-story>
+        <div class="work-story__visual">
+          <CaseMedia item={item} />
+        </div>
+        <div class="work-story__copy">
+          <p class="work-story__meta">{item.domain}</p>
+          <h3>{item.homepage.title}</h3>
+          <p>{item.homepage.summary}</p>
+          <strong>{item.homepage.result}</strong>
+          <a href={`/work#${item.slug}`}>
+            See how it worked
+            <ArrowUpRight size={18} stroke-width={1.8} aria-hidden="true" />
+          </a>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>
+
+<script>
+  const stories = document.querySelectorAll('[data-work-story]');
+
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const visual = entry.target.querySelector('[data-media-slot]');
+        entry.target.classList.toggle('is-in-view', entry.isIntersecting);
+        visual?.classList.toggle('is-active', entry.isIntersecting);
+      });
+    }, { threshold: 0.26, rootMargin: '-8% 0px -12%' });
+
+    stories.forEach((story) => observer.observe(story));
+  } else {
+    stories.forEach((story) => story.classList.add('is-in-view'));
+  }
+</script>
+
+<style>
+  .work-journey {
+    position: relative;
+    z-index: 4;
+    padding: 114px 0 0;
+    background: #050505;
+    color: #f4f4f2;
+  }
+
+  .work-journey__header {
+    width: min(var(--max), calc(100% - (var(--gutter) * 2)));
+    margin: 0 auto 64px;
+    display: grid;
+    grid-template-columns: minmax(430px, 0.95fr) minmax(280px, 0.42fr);
+    gap: 84px;
+    align-items: end;
+  }
+
+  .work-journey__header h2 {
+    max-width: 690px;
+    margin: 0;
+    font-size: 4.1rem;
+    line-height: 0.94;
+  }
+
+  .work-journey__header > div p {
+    margin-bottom: 22px;
+    color: rgba(244, 244, 242, 0.56);
+    line-height: 1.62;
+  }
+
+  .work-journey__header > div a,
+  .work-story__copy > a {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid #c65a21;
+    padding-bottom: 5px;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+
+  .work-journey__stories {
+    width: min(var(--wide), calc(100% - (var(--gutter) * 2)));
+    margin: 0 auto;
+  }
+
+  .work-story {
+    min-height: 98svh;
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(340px, 0.68fr);
+    gap: 72px;
+    align-items: start;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 66px 0 78px;
+  }
+
+  .work-story__visual {
+    position: sticky;
+    top: 92px;
+    opacity: 0.56;
+    transform: translateY(22px);
+    transition: opacity 520ms ease, transform 720ms cubic-bezier(.16,.8,.2,1);
+  }
+
+  .work-story.is-in-view .work-story__visual {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .work-story__copy {
+    min-height: 72svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 9svh 4% 7svh 0;
+  }
+
+  .work-story__meta {
+    margin: 0 0 24px;
+    color: #f07a2f;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
+  .work-story__copy h3 {
+    max-width: 560px;
+    margin-bottom: 24px;
+    font-size: 3.25rem;
+    line-height: 0.97;
+  }
+
+  .work-story__copy > p {
+    max-width: 550px;
+    margin-bottom: 24px;
+    color: rgba(244, 244, 242, 0.58);
+    font-size: 1.05rem;
+    line-height: 1.68;
+  }
+
+  .work-story__copy > strong {
+    max-width: 550px;
+    margin-bottom: 36px;
+    border-top: 1px solid rgba(198, 90, 33, 0.66);
+    padding-top: 18px;
+    color: rgba(244, 244, 242, 0.86);
+    font-size: 1.02rem;
+    font-weight: 500;
+    line-height: 1.58;
+  }
+
+  .work-story__copy > a {
+    align-self: flex-start;
+  }
+
+  @media (max-width: 1040px) {
+    .work-journey__header { grid-template-columns: 1fr 0.58fr; }
+    .work-journey__header h2 { font-size: 3.7rem; }
+    .work-story { grid-template-columns: minmax(0, 1fr) minmax(300px, 0.72fr); gap: 44px; }
+    .work-story__copy h3 { font-size: 2.75rem; }
+  }
+
+  @media (max-width: 760px) {
+    .work-journey { padding-top: 86px; }
+    .work-journey__header { width: min(100% - 28px, var(--max)); grid-template-columns: 1fr; gap: 18px; margin-bottom: 54px; }
+    .work-journey__header h2 { font-size: 3rem; }
+    .work-journey__header > div { grid-column: auto; }
+    .work-journey__stories { width: min(100% - 28px, 1360px); }
+    .work-story { min-height: 0; grid-template-columns: 1fr; gap: 34px; padding: 36px 0 86px; }
+    .work-story__visual { position: relative; top: 0; }
+    .work-story__copy { min-height: 0; padding: 0; }
+    .work-story__copy h3 { font-size: 2.55rem; }
+  }
+
+  @media (max-width: 420px) {
+    .work-journey__header h2 { font-size: 2.65rem; }
+    .work-story__copy h3 { font-size: 2.25rem; }
+    .work-story__copy > p { font-size: 0.96rem; }
+  }
+
+</style>

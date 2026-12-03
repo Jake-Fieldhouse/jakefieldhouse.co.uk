@@ -1,0 +1,239 @@
+---
+import { Copy, Mail, MessageCircle, Plus } from '@lucide/astro';
+import { contact } from '../data/site';
+import EmailAddress from './EmailAddress.astro';
+import { directEquipmentMessage, equipmentSubject, repairExample, surplusExample, equipmentPreferences, equipmentDataOptions, equipmentEmailLabel, equipmentNextStep } from '../data/equipment-enquiries';
+
+interface Props {
+  defaultKind?: 'repair' | 'surplus';
+  compact?: boolean;
+}
+
+const { defaultKind, compact = false } = Astro.props;
+const isSurplus = defaultKind === 'surplus';
+const subject = equipmentSubject(defaultKind);
+const directEmail = `mailto:${contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(directEquipmentMessage(defaultKind, 'email'))}`;
+const directWhatsapp = new URL(contact.whatsapp);
+directWhatsapp.searchParams.set('text', directEquipmentMessage(defaultKind, 'whatsapp'));
+---
+
+<section class:list={['showcase-section equipment-section', { 'equipment-section--compact': compact }]} id="equipment" data-showcase-section data-equipment-section data-default-kind={defaultKind ?? 'general'} aria-labelledby="equipment-title" tabindex="-1">
+  <div class="frame equipment-layout">
+    <div class="equipment-intro">
+      <div class="equipment-intro-copy">
+      <p class="equipment-eyebrow">Start here</p>
+      <h2 id="equipment-title">{compact && !defaultKind ? 'Repairs & equipment.' : compact ? 'Send me the details.' : 'Show me what you have.'}</h2>
+      {!defaultKind && <p class="equipment-purpose" data-equipment-purpose>For a repair or working equipment you’d like to reuse.</p>}
+      <p class="equipment-lead" data-equipment-lead>{isSurplus ? 'A rough equipment list or photos, plus your town, are enough to start.' : compact ? 'A couple of photos and your town are enough to start.' : 'Send a couple of photos and tell me what you need.'}</p>
+      </div>
+      <div class="equipment-direct">
+        <div data-equipment-direct-links>
+          {(isSurplus ? ['email', 'whatsapp'] : ['whatsapp', 'email']).map((channel) => channel === 'email'
+            ? <a class={isSurplus ? 'showcase-button showcase-button--primary' : 'text-link'} data-equipment-direct-email href={directEmail}><Mail size={17} aria-hidden="true" /><span data-equipment-direct-email-label>{equipmentEmailLabel(defaultKind)}</span></a>
+            : <a class={isSurplus ? 'text-link' : 'showcase-button showcase-button--primary'} data-equipment-direct-whatsapp href={directWhatsapp.href} target="_blank" rel="noopener noreferrer"><MessageCircle size={18} aria-hidden="true" />Send photos on WhatsApp<span class="sr-only"> (opens in a new tab)</span></a>)}
+        </div>
+        <p>Add your photos in WhatsApp or email.</p>
+        <EmailAddress />
+      </div>
+    </div>
+
+    <details class="equipment-enquiry" id="equipment-compose" data-equipment-enquiry hidden>
+      <summary class="equipment-composer-heading"><span>Prefer to write the details here?</span><Plus size={20} aria-hidden="true" /></summary>
+      <form data-equipment-form aria-label="Prepare an equipment enquiry">
+        <fieldset class="equipment-kind">
+          <legend>What can I help with?</legend>
+          <div class="equipment-kind-options">
+            <label><input type="radio" name="kind" value="repair" checked={!isSurplus} /><span>Repair</span></label>
+            <label><input type="radio" name="kind" value="surplus" checked={isSurplus} /><span>Working kit for reuse</span></label>
+          </div>
+        </fieldset>
+        <div class="equipment-field">
+          <label for="equipment-items"><span data-equipment-items-label>{isSurplus ? 'What equipment do you have?' : 'What needs attention?'}</span> <span class="equipment-optional">(required)</span></label>
+          <textarea id="equipment-items" name="items" rows="3" required maxlength="1500" placeholder={isSurplus ? surplusExample : repairExample} aria-describedby="equipment-items-hint"></textarea>
+          <p id="equipment-items-hint" class="equipment-hint" data-equipment-items-hint>{isSurplus ? 'A rough list is fine. Include models if known.' : 'Include the make, model and fault if known.'}</p>
+        </div>
+        <div class="equipment-field">
+          <label for="equipment-location">Town or area <span class="equipment-optional">(required)</span></label>
+          <input id="equipment-location" name="location" type="text" required maxlength="120" autocomplete="address-level2" placeholder="For example: Hull or Beverley" aria-describedby="equipment-location-hint" />
+          <p id="equipment-location-hint" class="equipment-hint">No full address needed yet.</p>
+        </div>
+        <details class="equipment-details" data-equipment-details>
+          <summary>Add a few details <span class="equipment-optional">(optional)</span></summary>
+        <fieldset class="equipment-surplus" data-equipment-surplus hidden={!isSurplus} disabled={!isSurplus}>
+          <legend class="sr-only">Surplus equipment and data handling</legend>
+        <div class="equipment-field-pair">
+          <div class="equipment-field">
+            <label for="equipment-quantity">Approximate quantity</label>
+            <select id="equipment-quantity" name="quantity">
+              <option value="">Not sure yet</option>
+              <option value="1–5 items">1–5 items</option>
+              <option value="6–20 items">6–20 items</option>
+              <option value="21–100 items">21–100 items</option>
+              <option value="More than 100 items">More than 100 items</option>
+            </select>
+          </div>
+          <div class="equipment-field">
+            <label for="equipment-condition">Condition</label>
+            <select id="equipment-condition" name="condition">
+              <option value="">Unknown / untested</option>
+              <option value="Working">Working</option>
+
+
+            </select>
+          </div>
+        </div>
+        <div class="equipment-field">
+          <label for="equipment-preference">What should happen to the equipment?</label>
+          <select id="equipment-preference" name="preference" aria-describedby="equipment-preference-hint">
+            <option value="">Choose if you know</option>
+            {Object.entries(equipmentPreferences).map(([value, label]) => <option value={value}>{label}</option>)}
+          </select>
+          <p id="equipment-preference-hint" class="equipment-hint">Any offer or cost is agreed after I’ve reviewed the details.</p>
+        </div>
+        <div class="equipment-field">
+          <label for="equipment-data">What should happen to the data?</label>
+          <select id="equipment-data" name="data_requirement" aria-describedby="equipment-data-hint">
+            <option value="">Choose if you know</option>
+            {Object.entries(equipmentDataOptions).map(([value, label]) => <option value={value}>{label}</option>)}
+          </select>
+          <p id="equipment-data-hint" class="equipment-hint">Keep the drives or arrange clearing before handover. Don’t include passwords or personal records.</p>
+        </div>
+        </fieldset>
+        <div class="equipment-field">
+          <label for="equipment-timing">Any deadline or date to work around?</label>
+          <input id="equipment-timing" name="timing" type="text" maxlength="120" aria-describedby="equipment-timing-hint" />
+          <p id="equipment-timing-hint" class="equipment-hint" data-equipment-timing-hint>{isSurplus ? 'For example, when the equipment will be available to hand over.' : 'For example, when you need the tool or device back.'}</p>
+        </div>
+        <div class="equipment-field">
+          <label for="equipment-frequency">Could this be regular work?</label>
+          <select id="equipment-frequency" name="frequency">
+            <option value="">Choose if you know</option>
+            <option value="oneoff">Just this enquiry</option>
+            <option value="recurring" data-equipment-repeat-option>{isSurplus ? 'There may be more equipment batches' : 'There may be more repairs'}</option>
+          </select>
+        </div>
+        </details>
+        <p class="equipment-hint equipment-assessment-note" data-equipment-assessment-note>{isSurplus ? 'Any offer, cost and handover arrangements are agreed before you commit.' : 'Any assessment charge is agreed before work starts.'}</p>
+        <div class="equipment-send-options" data-equipment-submit-options>
+          {(isSurplus ? ['email', 'whatsapp'] : ['whatsapp', 'email']).map((channel) => channel === 'email'
+            ? <button class:list={['showcase-button equipment-submit', { 'showcase-button--primary': isSurplus }]} type="submit" name="channel" value="email">Continue in email<Mail size={17} aria-hidden="true" /></button>
+            : <button class:list={['showcase-button equipment-submit', { 'showcase-button--primary': !isSurplus }]} type="submit" name="channel" value="whatsapp">Continue in WhatsApp<MessageCircle size={17} aria-hidden="true" /></button>)}
+        </div>
+        <div class="equipment-copy-row"><button class="text-link equipment-copy" data-equipment-copy type="submit" name="channel" value="copy"><Copy size={16} aria-hidden="true" />Copy message</button></div>
+        <p class="equipment-hint equipment-local-note">Opens a draft in your chosen app. Add photos, check it and send when you’re ready.</p>
+      </form>
+
+      <div class="equipment-preview" data-equipment-preview hidden>
+        <details data-equipment-message-details>
+        <summary data-equipment-preview-title>View your prepared message</summary>
+        <p class="equipment-message" data-equipment-message></p>
+        <div class="equipment-send-options">
+          <a class="text-link" data-equipment-email href={directEmail}>Open email draft<Mail size={17} aria-hidden="true" /></a>
+          <a class="text-link" data-equipment-whatsapp href={directWhatsapp.href}>Open WhatsApp draft</a>
+        </div>
+        </details>
+      </div>
+      <p class="equipment-copy-status" data-equipment-status role="status" aria-live="polite"></p>
+    </details>
+    <aside class="equipment-next" aria-label="What happens next">
+      <h3>What happens next?</h3>
+      <p data-equipment-next>{equipmentNextStep(defaultKind)}</p>
+    </aside>
+  </div>
+</section>
+
+<script>
+  import '../scripts/equipment-enquiry';
+</script>
+
+<style>
+  .equipment-section { padding-block: clamp(64px, 8vw, 100px); background: #11120f; border-block: 1px solid var(--edge); }
+  .equipment-layout { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); grid-template-areas: 'intro enquiry' 'next enquiry'; column-gap: clamp(32px, 6vw, 80px); row-gap: 24px; align-items: start; }
+  .equipment-layout:has(.equipment-enquiry[hidden]) { grid-template-columns: 1fr; grid-template-areas: 'intro' 'next'; }
+  .equipment-intro { grid-area: intro; }
+  .equipment-enquiry { grid-area: enquiry; }
+  .equipment-next { grid-area: next; }
+  .equipment-section [hidden] { display: none !important; }
+  .equipment-intro-copy > p { font-size: 16px; line-height: 1.7; color: var(--muted); }
+  .equipment-intro-copy > .equipment-eyebrow { color: var(--accent); font-size: 13px; font-weight: 500; margin-bottom: 20px; }
+  .equipment-intro h2 { font-size: clamp(40px, 4.8vw, 68px); line-height: 1.04; letter-spacing: -.055em; font-weight: 500; max-width: 13ch; margin-bottom: 22px; }
+  .equipment-intro-copy > .equipment-lead { font-size: clamp(18px, 2vw, 21px); color: var(--ink); line-height: 1.5; max-width: 34ch; }
+  .equipment-intro-copy > .equipment-purpose { margin-bottom: 14px; color: var(--ink); }
+  .equipment-next { border-top: 1px solid var(--edge); padding-top: 20px; }
+  .equipment-next h3 { font-size: 15px; line-height: 1.5; margin-bottom: 8px; }
+  .equipment-next p { color: var(--muted); font-size: 16px; line-height: 1.65; max-width: 43ch; }
+  .equipment-direct { margin-top: 24px; }
+  .equipment-direct > p { color: var(--muted); font-size: 13px; line-height: 1.6; margin-top: 12px; }
+  .equipment-direct > [data-equipment-direct-links] { display: flex; flex-direction: column; align-items: flex-start; gap: 17px; }
+  .equipment-direct .showcase-button { font-size: 15px; gap: 10px; }
+  .equipment-direct .text-link { gap: 10px; font-size: 15px; }
+  .equipment-enquiry { border-left: 1px solid var(--edge); padding-left: clamp(24px, 4vw, 48px); }
+  .equipment-composer-heading { display: flex; justify-content: space-between; align-items: center; gap: 18px; font-weight: 500; font-size: 20px; letter-spacing: -.025em; line-height: 1.4; list-style: none; padding-block: 8px; }
+  .equipment-composer-heading::-webkit-details-marker { display: none; }
+  .equipment-composer-heading svg { flex: none; color: var(--accent); }
+  .equipment-enquiry[open] > .equipment-composer-heading svg { transform: rotate(45deg); }
+  form { margin-top: 22px; }
+  .equipment-kind, .equipment-surplus { border: 0; padding: 0; margin: 0; min-width: 0; }
+  .equipment-kind { margin-bottom: 23px; }
+  .equipment-kind legend { padding: 0; margin-bottom: 10px; font-size: 15px; color: var(--ink); }
+  .equipment-kind-options { display: grid; grid-template-columns: 1.1fr 1fr; gap: 8px; }
+  .equipment-kind-options label { display: flex; align-items: center; gap: 9px; padding: 13px 10px; min-height: 52px; border: 1px solid #4d4e47; border-radius: 3px; cursor: pointer; color: var(--muted); font-size: 14px; line-height: 1.4; }
+  .equipment-kind-options label:has(input:checked) { border-color: var(--accent); background: #e3875610; color: var(--ink); }
+  .equipment-kind-options input { flex: none; margin: 0; width: 16px; height: 16px; accent-color: var(--accent); }
+  .equipment-kind-options label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 4px; }
+  .equipment-field { display: flex; flex-direction: column; gap: 9px; margin-bottom: 20px; min-width: 0; }
+  .equipment-field-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .equipment-field label { color: var(--ink); font-size: 15px; line-height: 1.5; }
+  .equipment-field label > .equipment-optional { color: var(--muted); font-size: 13px; }
+  .equipment-field :is(input, textarea, select) { width: 100%; min-width: 0; border: 1px solid #4d4e47; border-radius: 3px; background: #10110e; color: var(--ink); padding: 12px; font: inherit; font-size: 16px; line-height: 1.5; color-scheme: dark; box-sizing: border-box; }
+  .equipment-field :is(input, select) { min-height: 49px; }
+  .equipment-field select { appearance: none; padding-right: 42px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23c5ccbd' stroke-width='1.5'/%3E%3C/svg%3E"); background-position: right 14px center; background-repeat: no-repeat; }
+  .equipment-field textarea { resize: vertical; min-height: 100px; }
+  .equipment-field :is(input, textarea)::placeholder { color: #9da095; opacity: 1; }
+  .equipment-field :is(input, textarea, select):focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  .equipment-hint { color: var(--muted); font-size: 13px; line-height: 1.6; }
+  .equipment-details { margin-block: 0 20px; }
+  summary { color: var(--ink); font-size: 14px; line-height: 1.5; cursor: pointer; padding-block: 8px; }
+  summary .equipment-optional { color: var(--muted); }
+  .equipment-details[open] > summary { margin-bottom: 14px; }
+  .equipment-submit { justify-content: space-between; cursor: pointer; }
+  .equipment-local-note { margin-top: 12px; }
+  .equipment-assessment-note { margin-bottom: 14px; }
+  .equipment-preview { border-top: 1px solid var(--edge); margin-top: 20px; padding-top: 10px; }
+  .equipment-message { margin-block: 14px; padding: 18px; border-left: 2px solid var(--accent); color: var(--ink); background: #10110e; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 1.65; user-select: text; }
+  .equipment-send-options { display: flex; flex-wrap: wrap; gap: 12px; }
+  .equipment-send-options .showcase-button { font-size: 14px; gap: 10px; flex: 1 1 185px; }
+  .equipment-preview .equipment-send-options { gap: 12px 24px; }
+  .equipment-copy-row { margin-top: 16px; }
+  .equipment-copy { background: none; border: none; padding: 0; cursor: pointer; font: inherit; font-size: 14px; }
+  .equipment-copy-status { color: var(--accent); font-size: 14px; line-height: 1.6; margin-top: 14px; }
+  .equipment-copy-status:empty { display: none; }
+  .equipment-section--compact { --anchor-inset: 0px; padding-block: 40px; }
+  .equipment-section--compact .equipment-layout { grid-template-columns: 1fr; grid-template-areas: 'intro' 'next' 'enquiry'; row-gap: 20px; }
+  .equipment-section--compact .equipment-layout:has(.equipment-enquiry[hidden]) { grid-template-areas: 'intro' 'next'; }
+  .equipment-section--compact .equipment-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
+  .equipment-section--compact .equipment-eyebrow { margin-bottom: 12px; }
+  .equipment-section--compact .equipment-intro h2 { max-width: none; font-size: clamp(29px, 3vw, 38px); margin-bottom: 12px; letter-spacing: -.04em; }
+  .equipment-section--compact .equipment-lead { font-size: 16px; line-height: 1.6; max-width: 44ch; }
+  .equipment-section--compact .equipment-direct { margin-top: 0; }
+  .equipment-section--compact .equipment-direct > div { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px 22px; }
+  .equipment-section--compact .equipment-next { border-top: 0; padding-top: 0; }
+  .equipment-section--compact .equipment-next p { max-width: 58ch; font-size: 16px; }
+  .equipment-section--compact .equipment-enquiry { border-left: 0; border-top: 1px solid var(--edge); padding: 16px 0 0; }
+  .equipment-section--compact .equipment-composer-heading { font-size: 18px; }
+  .equipment-section--compact :is(form, .equipment-preview, .equipment-copy-status) { max-width: 760px; }
+  @media (max-width: 880px) {
+    .equipment-layout { grid-template-columns: 1fr; grid-template-areas: 'intro' 'enquiry' 'next'; gap: 28px; }
+    .equipment-intro h2 { max-width: 18ch; }
+    .equipment-intro-copy > p { max-width: 58ch; }
+    .equipment-intro-copy > .equipment-lead { max-width: 40ch; }
+    .equipment-enquiry { border-left: 0; border-top: 1px solid var(--edge); padding: 24px 0 0; }
+    .equipment-section--compact .equipment-intro { grid-template-columns: 1fr; gap: 22px; }
+  }
+  @media (max-width: 480px) {
+    .equipment-field-pair { grid-template-columns: 1fr; gap: 0; }
+    .equipment-kind-options { grid-template-columns: 1fr 1fr; }
+    .equipment-send-options .showcase-button { flex-basis: 100%; }
+    .equipment-intro h2 { font-size: 39px; }
+  }
+</style>

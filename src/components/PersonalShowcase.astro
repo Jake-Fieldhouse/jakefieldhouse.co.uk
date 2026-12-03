@@ -1,0 +1,153 @@
+---
+import SiteNavigation from './SiteNavigation.astro';
+import { Plus, Phone, Mail, MessageCircle, Shield, Send, Download, Copy, CodeXml, BriefcaseBusiness } from '@lucide/astro';
+import { careerChapters } from '../data/home';
+import { publishedCaseStudies, homepageCareerOutcomes } from '../data/work';
+import { serviceRoutes } from '../data/services';
+import { company, contact } from '../data/site';
+import ShowcaseCase from './ShowcaseCase.astro';
+import JourneyLegal from './JourneyLegal.astro';
+import EquipmentEnquiry from './EquipmentEnquiry.astro';
+import WorldTour from './WorldTour.astro';
+import WorldStill from './WorldStill.astro';
+import '../styles/showcase.css';
+
+const workOrder = ['endpoint-transformation', 'touch-id-trace-repair', 'business-it-recovery', 'display-management', 'mixed-smart-home'];
+const orderedWork = publishedCaseStudies.filter((item) => item.homepage.featured)
+  .sort((a, b) => workOrder.indexOf(a.slug) - workOrder.indexOf(b.slug));
+const repairCapability = homepageCareerOutcomes.find((item) => item.label === 'Repair capability developed');
+const careerProof = ['endpoint-transformation', 'display-management', 'business-it-recovery']
+  .map((slug) => publishedCaseStudies.find((item) => item.slug === slug)!)
+  .filter(Boolean);
+const serviceLabels: Record<string, string> = {
+  home: 'Home & smart technology', repair: 'Electronics & device repair', business: 'Business IT',
+  hardware: 'Hardware modifications & reuse', ideas: 'Ideas & prototypes', 'ai-automation': 'AI & automation'
+};
+const serviceHints: Record<string, string> = {
+  home: 'Automation, Wi-Fi and home servers',
+  repair: 'Diagnosis, microsoldering and repair advice',
+  business: 'Devices, Microsoft 365, networks and on-site support',
+  hardware: 'Upgrades, repurposing and individually assessed modifications',
+  ideas: 'Feasibility, investigation and working prototypes',
+  'ai-automation': 'Repeated work, useful tools and human oversight'
+};
+const methods = [
+  { label: 'Call', href: contact.phoneHref, note: contact.phoneDisplay, icon: Phone },
+  { label: 'WhatsApp', href: contact.whatsapp, note: 'Send a message', icon: MessageCircle },
+  { label: 'Signal', href: contact.signal, note: 'Send a message', icon: Shield },
+  { label: 'Telegram', href: contact.telegram, note: 'Send a message', icon: Send }
+];
+---
+
+<div class="showcase world-showcase" data-current-chapter="arrival">
+  <a class="showcase-skip" href="#contact">Skip to contact</a>
+  <SiteNavigation home contactHref="#contact" />
+
+  <div class="showcase-sections">
+    <WorldTour />
+
+    <section class="showcase-section work-section" id="proof" data-showcase-section aria-labelledby="proof-title" tabindex="-1">
+      <div class="frame">
+        <header class="work-heading"><div><p class="section-label">Infrastructure. Electronics. Software.</p><h2 id="proof-title">Work.</h2></div>
+          <nav class="work-index" aria-label="Work examples">
+            {orderedWork.map((item) => <a href={'#' + item.slug}>{item.homepage.indexLabel}</a>)}
+          </nav>
+        </header>
+        <div class="work-collection">{orderedWork.map((item) => <ShowcaseCase item={item} />)}</div>
+      </div>
+    </section>
+
+    <section class="showcase-section experience-section" id="background" data-showcase-section aria-labelledby="background-title" tabindex="-1">
+      <div class="frame">
+        <div class="experience-layout">
+          <div class="experience-intro"><h2 id="background-title">Experience.</h2>
+            <p>Senior IT engineering, hands-on electronics and independent client delivery. Experience across hardware, infrastructure and software.</p>
+            <div class="experience-actions"><a class="showcase-button" href="/documents/jake-fieldhouse-career-profile.pdf" download><Download size={17} aria-hidden="true" />Download CV <span>PDF</span></a><a class="text-link" href="/?context=recruitment#contact" data-contact-context="recruitment">Discuss a role</a></div>
+          </div>
+          <div class="career-thread" id="career-record">
+            {careerChapters.map((item) => <article data-reveal><p class="career-period">{item.period}</p><h3>{item.context}</h3><p class="career-role">{item.title}</p><p class="career-description">{item.description}</p></article>)}
+          </div>
+        </div>
+        <nav class="career-evidence" aria-label="Selected outcomes for employers">
+          {careerProof.map((item) => <a href={'#' + item.slug}><span>{item.homepage.context}</span><strong>{item.homepage.title}</strong></a>)}
+        </nav>
+        {repairCapability && <aside class="career-capability" aria-label="Developing other engineers">
+          <div><p class="section-label">Repair knowledge, passed on</p><h3>{repairCapability.value} trained and equipped.</h3></div>
+          <div class="repair-standard"><p>Modular repairs, shared tooling and a repeatable handover.</p><ol aria-label="Repair and return process"><li>Repair</li><li>Documented checks</li><li>Second-engineer review</li><li>Return to service</li></ol></div>
+        </aside>}
+        <details class="showcase-disclosure experience-detail" id="experience-details">
+          <summary><span>Technical scope & recovery experience</span><Plus size={18} aria-hidden="true" /></summary>
+          <div class="disclosure-body">
+            <div class="career-highlights" aria-label="Further engineering experience">{homepageCareerOutcomes.filter((item) => !item.href && item.label !== 'Repair capability developed').map((item) => <article class:list={['career-highlight', {'career-highlight--enquiry': item.enquiry}]} id={item.id}><div><p class="section-label">{item.label}</p><h3>{item.value}</h3></div><div><p>{item.detail}</p>{item.verification && <p class="career-verification"><span>Checks before handover</span>{item.verification}</p>}{item.enquiry && <a class="text-link career-enquiry" href={item.enquiry.href}>{item.enquiry.label}</a>}</div></article>)}</div>
+            <dl class="scope-record">{careerChapters.map((item) => <div><dt>{item.context}</dt><dd>{item.scope}</dd></div>)}</dl>
+            <div class="career-outcomes">{homepageCareerOutcomes.filter((item) => item.href).map((item) => <article><h3>{item.value}</h3><p>{item.detail}</p>{item.href && <a class="text-link" href={item.href}>Read the work</a>}</article>)}</div>
+          </div>
+        </details>
+        <aside class="personal-work" data-reveal><h3>Outside the day job.</h3><div><p>I run a Proxmox lab and build personal experiments in game development, automation and projection mapping.</p><a class="text-link" href={contact.github} target="_blank" rel="noopener noreferrer">Find me on GitHub<span class="sr-only"> (opens in a new tab)</span></a></div></aside>
+      </div>
+    </section>
+
+    <section class="showcase-section services-section" id="help" data-showcase-section aria-labelledby="help-title" tabindex="-1">
+      <nav class="frame service-shortcuts" id="services" aria-label="Go straight to a service" tabindex="-1">
+        <p class="section-label">Repair, reuse & practical engineering</p>
+        <a href="/surplus-it-hull/"><span>Working equipment & reuse<small>Repurpose your kit or offer it for direct reuse</small></span></a>
+        <a id="service-repair" href="/tool-repair-hull/"><span>Tool & electronics repair<small>For trades, businesses & your own equipment</small></span></a>
+        <a id="service-business" href="/business-it-hull/"><span>Business IT help<small>Support, recovery & planned projects</small></span></a>
+      </nav>
+      <div class="frame services-layout">
+        <div class="services-intro"><p class="section-label">Independent work</p><h2 id="help-title">Work<br />with me.</h2><p>A fault to investigate, working equipment to reuse or an idea for making hardware more useful. Start with what you have and what you need it to do.</p><a class="text-link" href="/?context=open-brief#contact" data-contact-context="open-brief">Discuss a project</a><nav class="service-audience-links" aria-label="More about working with me"><a href="/business/">Business & trade relationships</a><a href="/personal/">Help at home</a></nav></div>
+        <div class="service-list">
+          {serviceRoutes.filter((route) => route.id !== 'repair' && route.id !== 'business').map((route) => <details class="showcase-disclosure service-entry" id={'service-' + route.id}>
+            <summary><div><strong>{serviceLabels[route.id]}</strong><p>{serviceHints[route.id]}</p></div><Plus size={20} aria-hidden="true" /></summary>
+            <div class="disclosure-body"><p>{route.description}</p><ul class="service-capabilities">{route.services.map((service) => <li>{service}</li>)}</ul><a class="text-link" href={route.id === 'repair' ? '/?enquiry=repair#equipment' : '#contact'} data-contact-context={route.id === 'repair' ? undefined : route.id} data-enquiry-kind={route.id === 'repair' ? 'repair' : undefined}>{route.contactLabel}</a></div>
+          </details>)}
+          <p class="service-note">I’ll give you a straight answer on the scope, the cost and whether the work makes sense.</p>
+        </div>
+      </div>
+    </section>
+
+    <EquipmentEnquiry compact />
+
+    <section class="showcase-section contact-section" id="contact" data-showcase-section aria-labelledby="contact-title" tabindex="-1">
+      <div class="frame contact-inner">
+        <header class="contact-heading"><h2 id="contact-title">Got something<br />for me?</h2><p class="contact-intro" data-contact-intro>A repair, working kit to reuse, a technical challenge or a role. Send me the details and we’ll take it from there.</p><WorldStill zone="overview" /></header>
+        <p class="contact-context-label" data-contact-route hidden></p>
+        <div id="contact-options" tabindex="-1">
+          <div class="contact-email" data-email-contact>
+            <a data-contact-email href={'mailto:' + contact.email}><Mail size={27} stroke-width={1.3} aria-hidden="true" /><div><span>Email</span><strong>{contact.email}</strong></div></a>
+            <button class="copy-email" type="button" data-copy-email={contact.email} aria-label="Copy email address" hidden><Copy size={18} aria-hidden="true" /><span>Copy</span></button>
+            <p class="copy-status sr-only" data-copy-status role="status"></p>
+          </div>
+          <div class="contact-channels">
+            {methods.filter(method => ['Call', 'WhatsApp'].includes(method.label)).map((method) => {
+              const Icon = method.icon; const external = method.href.startsWith('https:');
+              return <a class="contact-channel" data-contact-whatsapp={method.label === 'WhatsApp' ? '' : undefined} href={method.href} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}><div><Icon size={21} stroke-width={1.5} aria-hidden="true" /><strong>{method.label}</strong></div><span>{method.note}</span>{external && <span class="sr-only"> (opens in a new tab)</span>}</a>;
+            })}
+          </div>
+          <details class="contact-other showcase-disclosure">
+            <summary><span>Other messaging apps</span><Plus size={18} aria-hidden="true" /></summary>
+            <div class="contact-other__links"><a href={contact.signal} target="_blank" rel="noopener noreferrer"><Shield size={18} aria-hidden="true" />Signal<span class="sr-only"> (opens in a new tab)</span></a><a href={contact.telegram} target="_blank" rel="noopener noreferrer"><Send size={18} aria-hidden="true" />Telegram<span class="sr-only"> (opens in a new tab)</span></a></div>
+          </details>
+          <div class="contact-utilities">
+            <nav aria-label="Professional profiles"><a href={contact.linkedin} target="_blank" rel="noopener noreferrer"><BriefcaseBusiness size={18} aria-hidden="true" />LinkedIn<span class="sr-only"> (opens in a new tab)</span></a><a href={contact.github} target="_blank" rel="noopener noreferrer"><CodeXml size={18} aria-hidden="true" />GitHub<span class="sr-only"> (opens in a new tab)</span></a></nav>
+            <a href="/contact.vcf" download><Download size={17} aria-hidden="true" />Save contact</a>
+          </div>
+        </div>
+        <div class="contact-foot"><p>Based in Hull & East Yorkshire.<br />Available for work across the UK.</p><a class="text-link" href="#verification">Company & professional details</a></div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="showcase-footer" id="showcase-footer">
+    <div class="frame">
+      <div class="footer-top"><a class="footer-name" href="#arrival">Jake Fieldhouse<span>IT engineering · Electronics · Software</span></a><nav aria-label="Footer navigation"><a href="/business/">Business & trades</a><a href="/personal/">Home & personal</a><a href="#proof">Work</a><a href="#background">Experience</a><a href="#contact">Contact</a><a href="#verification">Verification</a><a href="#privacy">Privacy</a><a href="#terms">Terms</a></nav></div>
+      <JourneyLegal />
+      <div class="footer-legal"><p>{company.name}. Registered in {company.registration}. Company number {company.number}.</p><a class="back-top" href="#arrival">Back to top</a></div>
+    </div>
+  </footer>
+</div>
+
+<script>
+  import '../scripts/showcase-interactions';
+  import '../scripts/one-page-navigation';
+</script>

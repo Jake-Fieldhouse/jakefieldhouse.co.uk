@@ -1,0 +1,225 @@
+---
+import '../styles/global.css';
+import { company, contact } from '../data/site';
+import { Menu, Phone, X } from '@lucide/astro';
+
+interface Props {
+  title: string;
+  description: string;
+  canonical?: string;
+  robots?: string;
+  theme?: 'dark' | 'studio';
+  showcase?: boolean;
+  socialImage?: string;
+  socialAlt?: string;
+}
+
+const {
+  title,
+  description,
+  canonical = Astro.url.pathname,
+  robots = 'index, follow',
+  theme = 'dark',
+  showcase = false,
+  socialImage = '/og-image.png',
+  socialAlt = 'Jake Fieldhouse — IT engineering, electronics and software. Hull, UK.'
+} = Astro.props;
+
+const siteUrl = 'https://jakefieldhouse.co.uk';
+const canonicalUrl = new URL(canonical, siteUrl).toString();
+const socialImageUrl = new URL(socialImage, siteUrl).toString();
+const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
+const primaryNavItems = [
+  { href: '/#proof', label: 'Work', activePaths: [] },
+  { href: '/#background', label: 'Experience', activePaths: [] },
+  { href: '/#services', label: 'Services', activePaths: [] },
+  { href: '/#contact', label: 'Contact', activePaths: [] }
+];
+const footerNavItems = [
+  { href: '/#proof', label: 'Work' },
+  { href: '/#services', label: 'Services' },
+  { href: '/#background', label: 'Experience' },
+  { href: '/#verification', label: 'Verification' },
+  { href: '/#contact', label: 'Contact' }
+];
+const isPrimaryActive = (activePaths: string[]) => activePaths.includes(currentPath);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preload" href="/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter-600.woff2" as="font" type="font/woff2" crossorigin />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={robots} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content={theme === 'studio' ? '#f1eee6' : '#030303'} />
+    <meta name="format-detection" content="telephone=no" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:site_name" content="Jake Fieldhouse" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={socialImageUrl} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={socialAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialImageUrl} />
+    <meta name="twitter:image:alt" content={socialAlt} />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'Person',
+          '@id': `${siteUrl}/#jake-fieldhouse`,
+          name: 'Jake Fieldhouse',
+          url: `${siteUrl}/`,
+          email: contact.email,
+          telephone: '+44 7404 090458',
+          jobTitle: 'IT engineer and independent consultant',
+          slogan: 'I build, repair and connect technology.',
+          worksFor: { '@id': `${siteUrl}/#company` },
+          sameAs: [contact.linkedin, contact.github],
+          knowsAbout: [
+            'Home automation',
+            'Smart home maintenance',
+            'Hardware repair',
+            'IT support',
+            'Technical prototyping',
+            'AI workflow automation',
+            'Large language models'
+          ]
+        },
+        {
+          '@type': 'Organization',
+          '@id': `${siteUrl}/#company`,
+          name: company.name,
+          legalName: company.name,
+          url: `${siteUrl}/`,
+          email: contact.email,
+          telephone: '+44 7404 090458',
+          identifier: company.number,
+          address: {
+            '@type': 'PostalAddress',
+            streetAddress: '9 Kimmeridge Close, Dorchester Road',
+            addressLocality: 'Hull',
+            postalCode: 'HU7 6AN',
+            addressCountry: 'GB'
+          },
+          founder: { '@id': `${siteUrl}/#jake-fieldhouse` }
+        }
+      ]
+    })}></script>
+  </head>
+  <body class:list={[(currentPath === '/' || showcase) && 'home-shell']} data-theme={theme} data-page={currentPath}>
+    <div class="site-shell">
+      <a class="skip-link" href={currentPath === '/' ? '#arrival' : '#main-content'}>Skip to content</a>
+      <header class="topbar">
+        <div class="topbar__inner">
+          <a class="brand" href="/">
+            <span class="brand__mark">JF</span>
+            <span class="brand__word">Jake Fieldhouse</span>
+          </a>
+          <nav class="nav nav--desktop" aria-label="Main navigation">
+            {primaryNavItems.map((item) => {
+              const isActive = isPrimaryActive(item.activePaths);
+              return (
+                <a class:list={[isActive && 'is-active']} href={item.href} aria-current={isActive ? 'page' : undefined}>
+                  {item.label}
+                </a>
+              );
+            })}
+            <a class="nav__contact" href={contact.phoneHref} aria-label={`Call ${contact.phoneDisplay}`} title={`Call ${contact.phoneDisplay}`}>
+              <Phone size={17} stroke-width={1.8} aria-hidden="true" />
+            </a>
+          </nav>
+          <details class="mobile-nav">
+            <summary aria-label="Toggle navigation" aria-expanded="false">
+              <Menu class="mobile-nav__open" size={20} stroke-width={1.8} aria-hidden="true" />
+              <X class="mobile-nav__close" size={20} stroke-width={1.8} aria-hidden="true" />
+              <span class="sr-only">Navigation</span>
+            </summary>
+            <nav class="mobile-nav__panel" aria-label="Mobile navigation">
+              {primaryNavItems.map((item) => {
+                const isActive = isPrimaryActive(item.activePaths);
+                return (
+                  <a class:list={[isActive && 'is-active']} href={item.href} aria-current={isActive ? 'page' : undefined}>
+                    <strong>{item.label}</strong>
+                  </a>
+                );
+              })}
+              <div class="mobile-nav__contact">
+                <a href={contact.phoneHref}>{contact.phoneDisplay}</a>
+                <a href={`mailto:${contact.email}`}>{contact.email}</a>
+              </div>
+            </nav>
+          </details>
+        </div>
+      </header>
+      <main class="page" id="main-content">
+        <slot />
+      </main>
+      <footer class="footer">
+        <div class="footer__inner">
+          <div class="footer__identity">
+            <a class="brand" href="/">
+              <span class="brand__mark">JF</span>
+              <span>Jake Fieldhouse</span>
+            </a>
+            <p>IT engineering, electronics and software.</p>
+            <small>Hull and East Yorkshire / available across the UK</small>
+          </div>
+          <nav class="footer__nav" aria-label="Footer navigation">
+            <span>Explore</span>
+            {footerNavItems.map((item) => <a href={item.href}>{item.label}</a>)}
+          </nav>
+          <div class="footer__contact">
+            <span>Contact</span>
+            <a href={`mailto:${contact.email}`}>{contact.email}</a>
+            <a href={contact.phoneHref}>{contact.phoneDisplay}</a>
+            <a href={contact.linkedin}>LinkedIn</a>
+            <a href={contact.github}>GitHub</a>
+          </div>
+          <div class="footer__legal">
+            <p>
+              {company.name}. Registered in {company.registration}. Company number {company.number}. Registered office: {company.registeredOffice}.
+            </p>
+            <nav aria-label="Legal">
+              <a href="/#privacy">Privacy</a>
+              <a href="/#terms">Terms</a>
+            </nav>
+          </div>
+        </div>
+      </footer>
+    </div>
+    <script>
+      document.querySelectorAll<HTMLDetailsElement>('.mobile-nav').forEach((navigation) => {
+        const summary = navigation.querySelector('summary');
+        const syncExpandedState = () => summary?.setAttribute('aria-expanded', String(navigation.open));
+
+        navigation.addEventListener('toggle', syncExpandedState);
+        navigation.querySelectorAll('a').forEach((link) => {
+          link.addEventListener('click', () => navigation.removeAttribute('open'));
+        });
+        navigation.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape' && navigation.open) {
+            navigation.removeAttribute('open');
+            summary?.focus();
+          }
+        });
+        syncExpandedState();
+      });
+    </script>
+  </body>
+</html>

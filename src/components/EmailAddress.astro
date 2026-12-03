@@ -1,0 +1,28 @@
+---
+import { Copy } from '@lucide/astro';
+import { contact } from '../data/site';
+---
+
+<div class="email-address" data-email-contact>
+  <div class="email-address__row">
+    <a href={'mailto:' + contact.email}>{contact.email}</a>
+    <button type="button" data-copy-email={contact.email} aria-label="Copy email address" hidden><Copy size={15} aria-hidden="true" /><span>Copy</span></button>
+  </div>
+  <p class="email-address__status" data-copy-status role="status"></p>
+</div>
+
+<script>
+  import '../scripts/copy-email';
+</script>
+
+<style>
+  .email-address { max-width: 100%; margin-top: 8px; }
+  .email-address__row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+  .email-address__row > a { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); font-size: .875rem; line-height: 1.6; overflow-wrap: anywhere; }
+  .email-address__row > a:hover { color: var(--accent); }
+  .email-address button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 68px; min-height: 44px; padding: 8px 0; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: .875rem; cursor: pointer; }
+  .email-address button[hidden] { display: none; }
+  .email-address button:hover, .email-address button[data-copied] { color: var(--accent); }
+  .email-address__status { font-size: .875rem; line-height: 1.6; color: var(--accent); }
+  .email-address__status:not(:empty) { margin-top: 4px; }
+</style>

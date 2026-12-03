@@ -1,0 +1,13 @@
+---
+import manifest from '../../public/world/manifest.json';
+interface Props { zone?: 'overview' | 'repair' | 'reuse' | 'systems'; eager?: boolean }
+const { zone = 'overview', eager = false } = Astro.props;
+const asset = manifest.files.find(file => file.file === zone + '.webp')!;
+const alt = {
+  overview: 'Miniature studio with repair, reuse and systems work areas.',
+  repair: 'Illustrated repair bench with tools, a microscope and open electronics.',
+  reuse: 'Illustrated reuse area with laptops, computers and equipment ready for another use.',
+  systems: 'Illustrated systems desk with computers, networking and connected work.'
+};
+---
+<figure class="world-still"><img src={`/world/${asset.file}?v=${manifest.revision}`} alt={alt[zone]} width={asset.width} height={asset.height} loading={eager ? 'eager' : 'lazy'} decoding="async" /></figure>

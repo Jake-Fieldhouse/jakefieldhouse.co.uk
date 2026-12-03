@@ -1,0 +1,77 @@
+---
+import { ArrowRight, ArrowDown, Check, Monitor, Server, Users } from '@lucide/astro';
+import type { CaseStudy } from '../data/work';
+import '../styles/work-stories.css';
+interface Props { item: CaseStudy }
+const { item } = Astro.props;
+---
+
+<figure class:list={['work-visual', 'work-visual--' + item.slug]}>
+  {item.slug === 'endpoint-transformation' && <>
+    <div class="ws-sheet ws-endpoint">
+      <div class="ws-sheet-heading"><span>Replacement workflow</span><span>Process diagram</span></div>
+      <div class="ws-build-source"><Server size={21} stroke-width={1.4} aria-hidden="true" /><div><strong>SCCM / PXE build network</strong><span>Moved into the support office · repurposed managed switches</span></div></div>
+      <div class="ws-parallel-lines" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="ws-build-stations">{[1, 2, 3].map((station) => <div><Monitor size={30} stroke-width={1.25} aria-hidden="true" /><span>Station 0{station}</span><strong>Build + test</strong></div>)}</div>
+      <div class="ws-pool"><ArrowDown size={19} aria-hidden="true" /><div><strong>Prepared replacement pool</strong><span>Equipment ready before a user needs it</span></div><Check size={22} aria-hidden="true" /></div>
+      <div class="ws-comparison"><div><span>Previous typical wait</span><strong>Around 10–12 days</strong></div><ArrowRight size={23} stroke-width={1.4} aria-hidden="true" /><div><span>New normal</span><strong>Same day</strong></div></div>
+      <p class="ws-small-note">Within the hour where circumstances allowed.</p>
+    </div>
+    <figcaption>Three stations working in parallel<span>Prepared equipment, faster handover</span></figcaption>
+  </>}
+
+  {item.slug === 'touch-id-trace-repair' && <>
+    <div class="ws-sheet ws-repair" data-trace-diagram data-trace-state="repaired">
+      <div class="ws-trace-heading"><p><strong>Original Touch ID ribbon</strong><br />Repair under the microscope</p><div class="ws-trace-controls" role="group" aria-label="Repair diagram state" hidden data-trace-controls><button type="button" data-trace-toggle="damaged" aria-pressed="false">Before</button><button type="button" data-trace-toggle="repaired" aria-pressed="true">After</button></div></div>
+      <svg class="ws-trace" viewBox="0 0 560 216" role="img" aria-label="Simplified ribbon with two damaged circuit traces, each bridged by a separate jumper wire" data-trace-image>
+        <defs><pattern id="trace-grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="currentColor" stroke-width=".4" opacity=".17" /></pattern></defs>
+        <rect x="0" y="0" width="560" height="216" fill="url(#trace-grid)" />
+        <path class="ws-ribbon" d="M18 46H233L251 58 268 41 280 57 296 42 315 46H542V170H315L297 181 280 166 263 181 248 165 231 170H18Z" />
+        <g class="ws-traces"><path d="M34 88H206L227 77H248 M306 77H332L353 88H526" /><path d="M34 132H218L237 145H250 M305 145H326L347 132H526" /></g>
+        <g class="ws-trace-repair"><path d="M234 77C250 14 294 14 319 77" /><path d="M237 145C255 202 294 202 317 145" /><circle cx="234" cy="77" r="4" /><circle cx="319" cy="77" r="4" /><circle cx="237" cy="145" r="4" /><circle cx="317" cy="145" r="4" /></g>
+        <g class="ws-trace-break"><circle cx="278" cy="77" r="18" /><path d="M270 69L286 85M286 69L270 85" /><circle cx="278" cy="145" r="18" /><path d="M270 137L286 153M286 137L270 153" /></g>
+        <text x="34" y="25">TO THE PHONE</text><text x="526" y="25" text-anchor="end">ORIGINAL TOUCH ID COMPONENT</text>
+      </svg>
+      <div class="ws-trace-status"><span class="ws-status-dot" aria-hidden="true"></span><p aria-live="polite" data-trace-status>Jumper wires bridge the damaged paths.</p></div>
+      <div class="ws-preserved"><span>Original paired component</span><strong>Preserved</strong></div>
+    </div>
+    <figcaption>Illustrated repair approach</figcaption>
+  </>}
+
+  {item.slug === 'business-it-recovery' && <>
+    <div class="ws-sheet ws-recovery">
+      <div class="ws-sheet-heading"><span>Access. Network. Services.</span><span>Recovery sequence</span></div>
+      <div class="ws-recovery-stage"><span class="ws-stage-number">01</span><div><strong>Recover access</strong><p>Administrative access + remote support</p></div></div>
+      <div class="ws-recovery-stage"><span class="ws-stage-number">02</span><div><strong>Understand the network</strong><p>Lansweeper discovery → mapped systems → documentation</p></div></div>
+      <div class="ws-recovery-stage ws-recovery-stage--services"><span class="ws-stage-number">03</span><div><strong>Restore everyday services</strong><div class="ws-service-paths"><span>File access</span><span>Windows PCs</span><span>Door entry</span></div></div></div>
+      <div class="ws-recovery-note"><Users size={19} aria-hidden="true" /><p>Door-entry administration rebuilt for an estimated <strong>200+ parents and staff</strong>, with appropriate access permissions.</p></div>
+    </div>
+    <figcaption>Inherited systems made manageable<span>Independent nursery engagement</span></figcaption>
+  </>}
+
+  {item.slug === 'display-management' && <>
+    <div class="ws-sheet ws-software">
+      <div class="ws-sheet-heading"><span>Delegated display management</span><span>System diagram</span></div>
+      <div class="ws-software-people"><Users size={25} stroke-width={1.4} aria-hidden="true" /><div><strong>Delegated staff access</strong><span>People responsible for their own displays</span></div></div>
+      <div class="ws-flow-line" aria-hidden="true"><ArrowDown size={19} /></div>
+      <div class="ws-vm"><span class="ws-vm-label"><Server size={15} aria-hidden="true" />Existing virtual machine</span><div><strong>Internal display platform</strong><span>Dashboard + user management</span></div></div>
+      <div class="ws-display-branches" aria-hidden="true"></div>
+      <div class="ws-display-screens" aria-label="Business displays managed from the internal platform"><Monitor size={45} stroke-width={1.15} aria-hidden="true" /><Monitor size={45} stroke-width={1.15} aria-hidden="true" /><Monitor size={45} stroke-width={1.15} aria-hidden="true" /></div>
+      <p class="ws-display-caption">Business displays</p>
+    </div>
+    <figcaption>Display-management architecture</figcaption>
+  </>}
+
+  {item.slug === 'mixed-smart-home' && <>
+    <div class="home-map ws-sheet ws-home" data-home-map data-mode="connected">
+      <div class="ws-sheet-heading"><span>Home integration</span><span>System diagram</span></div>
+      <div class="home-map__heading"><span class="diagram-label">One added control layer</span><span class="diagram-label home-map__manual-label">Original control paths</span></div>
+      <div class="home-map__hub"><strong>Home Assistant</strong><span>Proxmox VM · reused enterprise laptop</span></div>
+      <div class="home-map__branches" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="home-map__devices"><span>Lighting</span><span>Cameras</span><span>Appliances</span></div>
+      <div class="home-map__original"><Check size={19} aria-hidden="true" /><div><strong>Existing apps, Alexa & manual controls</strong><span>Kept working alongside the added system</span></div></div>
+      <button class="diagram-toggle" data-home-toggle type="button" aria-pressed="false" hidden>See it without Home Assistant</button>
+    </div>
+    <figcaption>Original heating controls retained</figcaption>
+  </>}
+</figure>

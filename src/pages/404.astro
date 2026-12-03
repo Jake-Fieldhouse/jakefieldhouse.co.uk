@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const title = 'Not Found | Jake Fieldhouse';
+const description = 'The requested page could not be found.';
+---
+
+<BaseLayout title={title} description={description} canonical="/404.html" robots="noindex, follow">
+  <header class="page-head">
+    <p class="kicker">404</p>
+    <h1>That page is not here.</h1>
+    <p class="lede">This link may be out of date. Find the current services and work examples on the homepage, or get in touch directly.</p>
+    <div class="button-row">
+      <a class="button button--primary" href="/">Return home</a>
+      <a class="button" href="/#contact">Contact Jake</a>
+    </div>
+  </header>
+</BaseLayout>

@@ -1,0 +1,50 @@
+---
+
+import MiniatureWorld from './MiniatureWorld.astro';
+import WorldInspection from './WorldInspection.astro';
+import '../styles/miniature-world.css';
+---
+<div class="world-tour" data-world-tour>
+  <MiniatureWorld />
+  <div class="world-chapters">
+    <section class="world-chapter world-arrival" id="arrival" data-world-beat="arrival" data-showcase-section aria-labelledby="arrival-title" tabindex="-1">
+      <div class="frame world-chapter__frame">
+        <div class="world-copy">
+          <p class="world-location">Jake Fieldhouse <span>Hull, UK</span></p>
+          <h1 id="arrival-title">Broken kit.<br />Spare kit.<br /><span>Let’s sort it.</span></h1>
+          <p class="world-intro">I repair electronics, help put working equipment back to use, and get stuck into awkward technical problems.</p>
+          <div class="world-actions"><a class="showcase-button showcase-button--primary" href="#repair">Repairs & reuse</a><a class="showcase-button" href="#background">Experience & CV</a></div>
+          <p class="world-credentials">Senior IT engineer at KCOM.<br />Independent work. Hands-on experience.</p>
+        </div>
+        <a class="world-scroll" href="#repair"><span>Take a look around</span></a>
+      </div>
+    </section>
+    <section class="world-chapter" id="repair" data-world-beat="repair" data-showcase-section aria-labelledby="repair-title" tabindex="-1">
+      <div class="frame world-chapter__frame"><div class="world-copy">
+        <p class="world-kicker">Electronics, tools & devices</p>
+        <h2 id="repair-title">There’s a fault.<br /><span>Let’s find it.</span></h2>
+        <p class="world-intro">A dead tool, a damaged connector or a device that’s given up. Show me what you have and what it’s doing. I’ll assess the work and give you a straight answer.</p>
+        <div class="world-actions"><a class="showcase-button showcase-button--primary" href="/?enquiry=repair#equipment" data-enquiry-kind="repair">Tell me what’s broken</a><a class="text-link" href="/tool-repair-hull/">Repairs & hardware projects</a></div>
+        <WorldInspection zone="repair" />
+      </div></div>
+    </section>
+    <section class="world-chapter" id="reuse" data-world-beat="reuse" data-showcase-section aria-labelledby="reuse-title" tabindex="-1">
+      <div class="frame world-chapter__frame"><div class="world-copy">
+        <p class="world-kicker">Working equipment & reuse</p>
+        <h2 id="reuse-title">Still useful.<br /><span>Just not to you.</span></h2>
+        <p class="world-intro">Spare working computers, tools or network gear from a refresh? Send a list or photos. I’ll tell you if there’s a direct use for it.</p>
+        <div class="world-actions"><a class="showcase-button showcase-button--primary" href="/?enquiry=surplus#equipment" data-enquiry-kind="surplus">Got spare working kit?</a><a class="text-link" href="/surplus-it-hull/">How equipment reuse works</a></div>
+        <WorldInspection zone="reuse" />
+      </div></div>
+    </section>
+    <section class="world-chapter world-systems" id="systems" data-world-beat="systems" data-showcase-section aria-labelledby="systems-title" tabindex="-1">
+      <div class="frame world-chapter__frame"><div class="world-copy">
+        <p class="world-kicker">Hardware. Networks. Software.</p>
+        <h2 id="systems-title">Some things need<br /><span>figuring out.</span></h2>
+        <p class="world-intro">Inherited IT, an awkward integration or an idea that crosses a few disciplines. I get into the details, find the constraints and make a workable plan.</p>
+        <div class="world-actions"><a class="showcase-button showcase-button--primary" href="#proof">See what I’ve done</a><a class="text-link" href="/?context=ideas#contact" data-contact-context="ideas">Bring me a challenge</a></div>
+        <WorldInspection zone="systems" />
+      </div></div>
+    </section>
+  </div>
+</div>

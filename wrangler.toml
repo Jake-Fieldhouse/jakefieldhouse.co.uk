@@ -1,0 +1,8 @@
+name = "security-headers"
+main = "cloudflare/worker.js"
+compatibility_date = "2026-07-27"
+
+routes = [
+  { pattern = "jakefieldhouse.co.uk/*", zone_name = "jakefieldhouse.co.uk" },
+  { pattern = "www.jakefieldhouse.co.uk/*", zone_name = "jakefieldhouse.co.uk" }
+]

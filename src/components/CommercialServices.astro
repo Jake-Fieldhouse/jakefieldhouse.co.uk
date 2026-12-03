@@ -1,0 +1,43 @@
+---
+import { ArrowUpRight, Download, Wrench, CircuitBoard } from '@lucide/astro';
+---
+
+<section class="showcase-section commercial-section" id="services" data-showcase-section aria-labelledby="commercial-title" tabindex="-1">
+  <div class="frame">
+    <header class="commercial-heading">
+      <div><p class="section-label">Repair & reuse · Hull and East Yorkshire</p><h2 id="commercial-title">Useful kit.<br />A sensible next step.</h2></div>
+      <p>One item or a business batch. A clear answer on repair, reuse and what happens next.</p>
+    </header>
+    <div class="commercial-offers">
+      <article class="commercial-offer">
+        <div class="offer-top"><span>01 / Repair</span><Wrench size={26} stroke-width={1.4} aria-hidden="true" /></div>
+        <h3>Tools & electronics.</h3>
+        <p>Find out whether it’s worth repairing before replacing it. Send the make, model and fault for an assessment informed by years of electronics repair.</p>
+        <ul aria-label="Repair enquiries"><li>Power tools & workshop equipment</li><li>Computers & electronic devices</li><li>Board-level faults & damaged connections</li></ul>
+        <p class="offer-agreement">Any assessment charge is agreed first. You decide whether to go ahead with the repair.</p>
+        <a class="text-link" href="/tool-repair-hull/">Explore tool & device repair<ArrowUpRight size={18} aria-hidden="true" /></a>
+      </article>
+      <article class="commercial-offer">
+        <div class="offer-top"><span>02 / Reuse</span><CircuitBoard size={26} stroke-width={1.4} aria-hidden="true" /></div>
+        <h3>Surplus IT & electronics.</h3>
+        <p>Clear space after an upgrade without selling each item individually. I’ll review the batch, confirm what’s suitable for reuse and agree the handover.</p>
+        <ul aria-label="Surplus equipment enquiries"><li>Laptops, desktops & servers</li><li>Network equipment & electronic spares</li><li>Unused stock & equipment from upgrades</li></ul>
+        <p class="offer-agreement">Send a few photos or a rough list. I’ll confirm suitable items and agree any offer, cost or handover before you commit.</p>
+        <a class="text-link" href="/surplus-it-hull/">Explore surplus equipment<ArrowUpRight size={18} aria-hidden="true" /></a>
+      </article>
+    </div>
+    <aside class="trade-invitation">
+      <p class="section-label">A useful contact to keep</p>
+      <div><h3>Keep my number for the next job.</h3><p>Electricians, plumbers, installers and IT support firms: tell me what regularly comes through your hands. We can agree how to assess future repairs or plan selected surplus batches, with the scope and costs clear each time.</p></div>
+      <div class="trade-actions"><a class="text-link" href="/?enquiry=repair&repeat=1#equipment" data-enquiry-kind="repair" data-enquiry-repeat="1">Repeat repairs<ArrowUpRight size={16} aria-hidden="true" /></a><a class="text-link" href="/?enquiry=surplus&repeat=1#equipment" data-enquiry-kind="surplus" data-enquiry-repeat="1">Recurring surplus<ArrowUpRight size={16} aria-hidden="true" /></a><a class="text-link" href="/contact.vcf" download><Download size={16} aria-hidden="true" />Save Jake’s contact</a></div>
+    </aside>
+  </div>
+</section>
+
+<style>
+  .trade-actions { display: flex; flex-direction: column; align-items: start; gap: 4px; }
+  .trade-actions .text-link { font-size: 13px; gap: 10px; white-space: nowrap; }
+  @media (max-width: 600px) {
+    .trade-actions { flex-direction: row; flex-wrap: wrap; gap: 5px 22px; }
+  }
+</style>

@@ -1,0 +1,8 @@
+Miniature technical studio for Jake Fieldhouse
+
+Original geometry created for this website in Blender. The miniature repair,
+reuse and systems areas are illustrative, separate from the documented work.
+No third-party model geometry or private work photographs are used.
+
+The scene does not depict actual premises or manufacturer CAD.
+Interactive rendering uses Three.js; the site uses Astro and Lucide icons.

@@ -1,0 +1,228 @@
+---
+import type { CaseStudy } from '../data/work';
+import CaseMedia from './CaseMedia.astro';
+
+interface Props {
+  item: CaseStudy;
+}
+
+const { item } = Astro.props;
+---
+
+<article class="work-case" id={item.slug} data-work-case>
+  <div class="work-case__inner">
+    <header class="work-case__header" data-work-copy>
+      <div class="work-case__meta">
+        <span>{item.domain}</span>
+      </div>
+      <h2>{item.title}</h2>
+      <p>{item.statement}</p>
+    </header>
+
+    <div class="work-case__stage">
+      <div class="work-case__visual" data-work-visual>
+        <CaseMedia item={item} />
+      </div>
+
+      <div class="work-case__star" data-work-copy>
+        <section>
+          <span>Situation</span>
+          <p>{item.situation}</p>
+        </section>
+        <section>
+          <span>Task</span>
+          <p>{item.task}</p>
+        </section>
+        <section>
+          <span>Action</span>
+          <p>{item.action}</p>
+        </section>
+        <section class="work-case__result">
+          <span>Result</span>
+          <p>{item.outcome}</p>
+        </section>
+      </div>
+    </div>
+
+    <footer class="work-case__evidence" data-work-copy>
+      <div class="work-case__signals" aria-label="Key results and constraints">
+        {item.signals.map((signal) => (
+          <div>
+            <strong>{signal.value}</strong>
+            <span>{signal.label}</span>
+          </div>
+        ))}
+      </div>
+      <ul aria-label="Relevant technologies and methods">
+        {item.tags.map((tag) => <li>{tag}</li>)}
+      </ul>
+    </footer>
+  </div>
+</article>
+
+<style>
+  .work-case {
+    scroll-margin-top: 118px;
+    border-top: 1px solid var(--line-soft);
+    padding: 104px 0 98px;
+    background: #050505;
+  }
+
+  .work-case:nth-child(even) {
+    background: #070707;
+  }
+
+  .work-case__inner {
+    width: min(var(--wide), calc(100% - (var(--gutter) * 2)));
+    margin: 0 auto;
+  }
+
+  .work-case__header {
+    width: min(var(--max), 100%);
+    margin: 0 auto 54px;
+  }
+
+  .work-case__meta {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 22px;
+    color: var(--accent-strong);
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
+  .work-case__header h2 {
+    max-width: 900px;
+    margin-bottom: 22px;
+    font-size: 3.9rem;
+    line-height: 0.95;
+  }
+
+  .work-case__header > p {
+    max-width: 740px;
+    margin: 0;
+    color: var(--muted);
+    font-size: 1.14rem;
+    line-height: 1.64;
+  }
+
+  .work-case__stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1.14fr) minmax(330px, 0.62fr);
+    gap: 72px;
+    align-items: start;
+  }
+
+  .work-case__visual {
+    position: sticky;
+    top: 118px;
+    transform-origin: center;
+  }
+
+  .work-case__star {
+    border-top: 1px solid var(--line);
+  }
+
+  .work-case__star section {
+    display: grid;
+    grid-template-columns: 86px minmax(0, 1fr);
+    gap: 20px;
+    border-bottom: 1px solid var(--line-soft);
+    padding: 23px 0;
+  }
+
+  .work-case__star span {
+    padding-top: 4px;
+    color: var(--accent-strong);
+    font-size: 0.76rem;
+    font-weight: 600;
+  }
+
+  .work-case__star p {
+    margin: 0;
+    color: var(--muted);
+    line-height: 1.67;
+  }
+
+  .work-case__star .work-case__result p {
+    color: rgba(244, 244, 242, 0.92);
+    font-size: 1.08rem;
+  }
+
+  .work-case__signals {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+    gap: 22px;
+  }
+
+  .work-case__signals div {
+    min-height: 82px;
+    display: grid;
+    align-content: center;
+    gap: 6px;
+    border-top: 1px solid var(--line-soft);
+    padding: 16px 10px 0 0;
+  }
+
+  .work-case__signals strong {
+    font-size: 1rem;
+  }
+
+  .work-case__signals span {
+    color: var(--soft);
+    font-size: 0.72rem;
+  }
+
+  .work-case__evidence {
+    width: min(var(--max), 100%);
+    margin: 54px auto 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line-soft);
+    padding-top: 24px;
+  }
+
+  .work-case__evidence ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    margin: 0;
+    border-top: 1px solid var(--line-soft);
+    padding: 22px 0;
+    list-style: none;
+  }
+
+  .work-case__evidence li {
+    color: var(--soft);
+    font-size: 0.72rem;
+  }
+
+  .work-case__evidence li::before {
+    content: "/";
+    margin-right: 8px;
+    color: var(--accent);
+  }
+
+  @media (max-width: 980px) {
+    .work-case__header h2 { font-size: 3.5rem; }
+    .work-case__stage { grid-template-columns: 1fr; gap: 34px; }
+    .work-case__visual { position: relative; top: 0; }
+    .work-case__star { max-width: 760px; }
+  }
+
+  @media (max-width: 700px) {
+    .work-case { padding: 82px 0 74px; }
+    .work-case__inner { width: calc(100% - 28px); }
+    .work-case__header { margin-bottom: 34px; }
+    .work-case__header h2 { font-size: 2.9rem; }
+    .work-case__header > p { font-size: 1rem; }
+    .work-case__star section { grid-template-columns: 72px minmax(0, 1fr); gap: 14px; }
+    .work-case__evidence { margin-top: 42px; }
+  }
+
+  @media (max-width: 420px) {
+    .work-case__header h2 { font-size: 2.45rem; }
+    .work-case__signals { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+  }
+
+</style>

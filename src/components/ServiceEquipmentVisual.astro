@@ -1,0 +1,49 @@
+---
+interface Props { kind: 'repair' | 'surplus' }
+const { kind } = Astro.props;
+---
+
+<svg class="equipment-drawing" viewBox="0 0 440 180" fill="none" aria-hidden="true" focusable="false">
+  <path d="M20 156H420" class="drawing-rule" />
+  {kind === 'surplus' ? <>
+    <g class="drawing-line">
+      <path d="M49 47H230V139H49Z" class="drawing-fill" />
+      <path d="M58 56H221V126H58Z" />
+      <path d="M49 139L27 151V156H251V151L230 139M116 142H164L169 147H111Z" class="drawing-fill" />
+      <path d="M251 23H323L343 35V138H251Z" class="drawing-fill" />
+      <path d="M323 23V126L343 138M251 51H323M251 79H323M251 107H323" />
+      <path d="M263 37H296M263 65H296M263 93H296M263 121H296" />
+      <path d="M340 103H388L410 118V156H340Z" class="drawing-fill" />
+      <path d="M340 103L363 118H410M363 118V156M371 144H402" />
+    </g>
+    <g class="drawing-accent">
+      <path d="M103 79H178M103 92H157M103 105H167" />
+      <circle cx="310" cy="37" r="2" /><circle cx="310" cy="65" r="2" /><circle cx="310" cy="93" r="2" />
+      <circle cx="351" cy="143" r="2" />
+    </g>
+  </> : <>
+    <g class="drawing-line">
+      <path d="M48 52H177L194 65V89L176 102H131L120 139H76L91 93H48Z" class="drawing-fill" />
+      <path d="M194 65H211V89H194M211 71H239V82H211M33 58H48V86H33Z" class="drawing-fill" />
+      <path d="M76 139H120L132 148V156H66V148Z" class="drawing-fill" />
+      <path d="M61 63H90M61 74H84M139 62H167M139 71H167M139 80H161M130 101H144L140 113H127" />
+      <path d="M277 53H395V156H277Z" class="drawing-fill" />
+      <path d="M310 83H359V126H310Z" />
+      <path d="M318 73V83M328 73V83M338 73V83M348 73V83M318 126V136M328 126V136M338 126V136M348 126V136M300 92H310M300 102H310M300 112H310M359 92H369M359 102H369M359 112H369" />
+      <path d="M288 65H299M374 65H385M288 144H299M374 144H385" />
+    </g>
+    <g class="drawing-accent">
+      <path d="M101 59H117V85H101ZM84 145H113M320 96H348V114H320Z" />
+      <path d="M290 83V102H300M369 112H382V132" />
+      <circle cx="290" cy="79" r="3" /><circle cx="382" cy="136" r="3" />
+    </g>
+  </>}
+</svg>
+
+<style>
+  .equipment-drawing { display: block; width: 100%; height: auto; max-height: 180px; }
+  .drawing-rule { stroke: #181d1940; stroke-width: 1; }
+  .drawing-line { stroke: #353d35; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+  .drawing-fill { fill: #e9e8df; }
+  .drawing-accent { stroke: #a14823; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+</style>

@@ -1,6 +1,29 @@
 node_modules/
 dist/
-.DS_Store
-*.local
+.astro/
+coverage/
+playwright-report/
+test-results/
+.wrangler/
+.tmp-*.png
+
+# Local planning/reference material. Do not publish.
+_planning/
+_reference/
+_private/
+tmp/
+motion/
+output/
+remotion.config.ts
+public/motion/
+
+# Local environment/auth files.
 .env
 .env.*
+!.env.example
+
+# OS/editor noise.
+.DS_Store
+Thumbs.db
+*.log
+__pycache__/

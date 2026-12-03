@@ -1,0 +1,4 @@
+Contact: mailto:jake@jakefieldhouse.co.uk
+Canonical: https://jakefieldhouse.co.uk/.well-known/security.txt
+Preferred-Languages: en
+Expires: 2027-07-27T00:00:00.000Z

@@ -1,0 +1,17 @@
+---
+import '../styles/cinematic.css';
+import {cinematicRevision,cinematicFrameCount,cinematicSourceEnd} from '../data/cinematic';
+---
+
+<div class="cinema-media" aria-hidden="true">
+  <picture>
+    <source media="(orientation: portrait)" srcset={`/cinematic/portrait/frame-000.webp?v=${cinematicRevision}`} />
+    <img class="cinema-media__poster" src={`/cinematic/desktop/frame-000.webp?v=${cinematicRevision}`} alt="" width="1600" height="1000" loading="eager" decoding="async" fetchpriority="high" />
+  </picture>
+  <canvas class="cinema-media__canvas" data-cinematic-canvas data-cinematic-revision={cinematicRevision} data-cinematic-frame-count={cinematicFrameCount} data-cinematic-source-end={cinematicSourceEnd}></canvas>
+  <div class="cinema-media__wash"></div>
+  <div class="cinema-media__vignette"></div>
+</div>
+<script>
+  import '../scripts/cinematic-backdrop';
+</script>

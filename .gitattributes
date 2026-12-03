@@ -1,0 +1,9 @@
+* text=auto eol=lf
+
+*.vcf text eol=crlf
+
+*.ico binary
+*.jpg binary
+*.pdf binary
+*.png binary
+*.woff2 binary

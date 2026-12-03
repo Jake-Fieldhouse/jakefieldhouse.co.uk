@@ -1,0 +1,39 @@
+---
+import { Plus } from '@lucide/astro';
+import type { CaseStudy } from '../data/work';
+import WorkVisual from './WorkVisual.astro';
+
+interface Props { item: CaseStudy }
+const { item } = Astro.props;
+const supporting = item.slug === 'display-management' || item.slug === 'mixed-smart-home';
+const nextSteps: Record<string, {label: string; href: string; context?: string}> = {
+  'endpoint-transformation': {label: 'Discuss your business IT', href: '/business-it-hull/#business-enquiry'},
+  'business-it-recovery': {label: 'Get help with your systems', href: '/business-it-hull/#business-enquiry'},
+  'mixed-smart-home': {label: 'Discuss your home technology', href: '/?context=home#contact', context: 'home'},
+  'touch-id-trace-repair': {label: 'Ask about an electronics repair', href: '/?enquiry=repair#equipment'},
+  'display-management': {label: 'Discuss an internal tool', href: '/?context=ideas#contact', context: 'ideas'}
+};
+const next = nextSteps[item.slug];
+---
+
+<article class:list={['work-story', 'work-story--editorial', 'work-story--' + item.slug, { 'work-story--supporting': supporting }]} id={item.slug} data-work-story data-reveal aria-labelledby={item.slug + '-title'}>
+  <div class="work-story__copy">
+    <p class="work-context">{item.homepage.context}</p>
+    <h3 id={item.slug + '-title'}>{item.homepage.title}</h3>
+    <p class="work-summary">{item.homepage.contribution ?? item.homepage.result}</p>
+  </div>
+  <WorkVisual item={item} />
+  <details class="showcase-disclosure work-detail" aria-label={'About ' + item.domain}>
+    <summary><span class="disclosure-label"><span class="when-closed">Read the story</span><span class="when-open">Close the story</span></span><Plus size={18} aria-hidden="true" /></summary>
+    <div class="disclosure-body">
+      <dl class="star-record">
+        {[['Situation', item.situation], ['Task', item.task], ['Action', item.action], ['Result', item.outcome]].map(([label, copy]) => (
+          <div><dt>{label}</dt><dd>{copy}</dd></div>
+        ))}
+      </dl>
+      {item.homepage.note && <p class="work-note">{item.homepage.note}</p>}
+      <ul class="work-tags" aria-label="Technologies and skills">{item.tags.map((tag) => <li>{tag}</li>)}</ul>
+      {next && <div class="work-detail-followup"><a class="text-link" href={next.href} data-contact-context={next.context}>{next.label}</a></div>}
+    </div>
+  </details>
+</article>

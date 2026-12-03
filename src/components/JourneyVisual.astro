@@ -1,0 +1,338 @@
+---
+interface Props {
+  kind: 'home' | 'enterprise' | 'repair' | 'generic';
+}
+
+const { kind } = Astro.props;
+---
+
+<div class:list={['journey-visual', `journey-visual--${kind}`]} data-media-slot={kind} aria-hidden="true">
+  {kind === 'home' && (
+    <>
+      <div class="home-original">
+        <small>Already in the home</small>
+        <div><span>Wiz</span><span>Alexa</span><span>Cameras</span><span>Heating</span></div>
+      </div>
+      <span class="home-plus">+</span>
+      <div class="home-layer">
+        <small>One additional layer</small>
+        <strong>Home<br />Assistant</strong>
+      </div>
+      <div class="home-line"><i></i><span>Original controls kept working</span></div>
+    </>
+  )}
+
+  {kind === 'enterprise' && (
+    <>
+      <div class="time-change time-change--before">
+        <small>Previous norm</small>
+        <s>10–12 days</s>
+      </div>
+      <div class="time-change__line"><i></i><i></i><i></i></div>
+      <div class="time-change time-change--after">
+        <small>Where circumstances allowed</small>
+        <strong>&lt;1 hour</strong>
+      </div>
+      <p class="time-change__method">Prepared stock / parallel build / documented checks</p>
+    </>
+  )}
+
+  {kind === 'repair' && (
+    <>
+      <div class="repair-copy repair-copy--left"><small>Paired component</small><strong>Keep the<br />original.</strong></div>
+      <div class="ribbon">
+        <div class="ribbon__body"></div>
+        <div class="ribbon__tear"></div>
+        <div class="trace trace--one"></div>
+        <div class="trace trace--two"></div>
+        <div class="trace trace--three"></div>
+        <div class="trace trace--four"></div>
+        <div class="bridge bridge--one"></div>
+        <div class="bridge bridge--two"></div>
+      </div>
+      <div class="repair-copy repair-copy--right"><small>Microscopic bridge</small><strong>Function<br />restored.</strong></div>
+    </>
+  )}
+
+  {kind === 'generic' && (
+    <div class="generic-mark"><span>Understand</span><i>/</i><span>Make useful</span></div>
+  )}
+</div>
+
+<style>
+  .journey-visual {
+    min-height: 560px;
+    position: relative;
+    overflow: hidden;
+    background: #0b0b0a;
+    color: #f4f4f2;
+  }
+
+  .journey-visual::after {
+    content: "";
+    width: 42%;
+    height: 1px;
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    background: #c65a21;
+    transform: scaleX(0.24);
+    transform-origin: left;
+    transition: transform 900ms cubic-bezier(.16,.8,.2,1);
+  }
+
+  .journey-visual.is-active::after { transform: scaleX(1); }
+
+  .home-original,
+  .home-layer {
+    position: absolute;
+  }
+
+  .home-original {
+    left: 7%;
+    top: 15%;
+  }
+
+  .home-original small,
+  .home-layer small,
+  .time-change small,
+  .repair-copy small {
+    display: block;
+    margin-bottom: 16px;
+    color: #7a7a76;
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+
+  .home-original > div {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(80px, 1fr));
+    gap: 0;
+    border-top: 1px solid rgba(244, 244, 242, 0.16);
+  }
+
+  .home-original span {
+    min-width: 112px;
+    border-bottom: 1px solid rgba(244, 244, 242, 0.12);
+    padding: 12px 18px 12px 0;
+    color: rgba(244, 244, 242, 0.62);
+    font-size: 0.78rem;
+  }
+
+  .home-plus {
+    position: absolute;
+    left: 47%;
+    top: 39%;
+    color: #c65a21;
+    font-size: 4rem;
+    font-weight: 300;
+  }
+
+  .home-layer {
+    right: 7%;
+    bottom: 16%;
+    text-align: right;
+  }
+
+  .home-layer strong {
+    display: block;
+    font-size: 4.15rem;
+    line-height: 0.86;
+  }
+
+  .home-line {
+    position: absolute;
+    left: 7%;
+    right: 7%;
+    bottom: 8%;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: #7a7a76;
+    font-size: 0.68rem;
+  }
+
+  .home-line i {
+    height: 1px;
+    flex: 1;
+    background: rgba(244, 244, 242, 0.14);
+  }
+
+  .time-change {
+    position: absolute;
+  }
+
+  .time-change--before {
+    left: 7%;
+    top: 18%;
+  }
+
+  .time-change--after {
+    right: 7%;
+    bottom: 17%;
+    text-align: right;
+  }
+
+  .time-change s,
+  .time-change strong {
+    display: block;
+    font-size: 6.4rem;
+    line-height: 0.88;
+  }
+
+  .time-change s {
+    color: #626260;
+    text-decoration-color: #c65a21;
+    text-decoration-thickness: 1px;
+  }
+
+  .time-change strong { color: #f4f4f2; }
+
+  .time-change__line {
+    position: absolute;
+    left: 7%;
+    right: 7%;
+    top: 54%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .time-change__line i {
+    height: 1px;
+    flex: 1;
+    background: rgba(244, 244, 242, 0.12);
+    transform: scaleX(0.2);
+    transform-origin: left;
+    transition: transform 720ms cubic-bezier(.16,.8,.2,1);
+  }
+
+  .time-change__line i:nth-child(2) { flex: 0 0 32px; background: #c65a21; }
+  .journey-visual.is-active .time-change__line i { transform: scaleX(1); }
+
+  .time-change__method {
+    position: absolute;
+    left: 7%;
+    bottom: 7%;
+    margin: 0;
+    color: #7a7a76;
+    font-size: 0.7rem;
+  }
+
+  .ribbon {
+    width: 66%;
+    height: 38%;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) rotate(-3deg);
+  }
+
+  .ribbon__body {
+    position: absolute;
+    inset: 18% 0;
+    border: 1px solid rgba(208, 152, 85, 0.34);
+    border-radius: 10px 3px 3px 10px;
+    background: #221a15;
+  }
+
+  .ribbon__tear {
+    width: 36px;
+    position: absolute;
+    z-index: 4;
+    top: 13%;
+    bottom: 13%;
+    left: 48%;
+    background: #0b0b0a;
+    clip-path: polygon(18% 0, 88% 0, 58% 22%, 82% 39%, 24% 60%, 66% 78%, 28% 100%, 0 100%, 14% 76%, 0 55%, 34% 34%, 8% 18%);
+  }
+
+  .trace {
+    height: 1px;
+    position: absolute;
+    z-index: 3;
+    left: 5%;
+    right: 5%;
+    background: #d09855;
+  }
+
+  .trace--one { top: 33%; }
+  .trace--two { top: 44%; }
+  .trace--three { top: 55%; }
+  .trace--four { top: 66%; }
+
+  .bridge {
+    width: 74px;
+    height: 20px;
+    position: absolute;
+    z-index: 6;
+    left: calc(48% - 18px);
+    border-top: 1px solid #f07a2f;
+    border-radius: 50%;
+    transform: scaleX(0.2);
+    transition: transform 800ms cubic-bezier(.16,.8,.2,1) 120ms;
+  }
+
+  .bridge--one { top: 37%; rotate: 4deg; }
+  .bridge--two { top: 57%; rotate: -3deg; }
+  .journey-visual.is-active .bridge { transform: scaleX(1); }
+
+  .repair-copy {
+    position: absolute;
+    z-index: 8;
+  }
+
+  .repair-copy--left { left: 7%; top: 12%; }
+  .repair-copy--right { right: 7%; bottom: 12%; text-align: right; }
+
+  .repair-copy strong {
+    display: block;
+    font-size: 2rem;
+    line-height: 0.96;
+  }
+
+  .generic-mark {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    font-size: 4.6rem;
+    font-weight: 700;
+  }
+
+  .generic-mark i { color: #c65a21; font-style: normal; }
+
+  @media (max-width: 760px) {
+    .journey-visual { min-height: 400px; }
+    .home-layer strong { font-size: 3.25rem; }
+    .home-plus { left: 44%; font-size: 3rem; }
+    .time-change s,
+    .time-change strong { font-size: 4.2rem; }
+    .generic-mark { font-size: 3.4rem; }
+    .repair-copy strong { font-size: 1.55rem; }
+  }
+
+  @media (max-width: 420px) {
+    .journey-visual { min-height: 350px; }
+    .home-original { left: 6%; top: 11%; }
+    .home-original span { min-width: 86px; padding-block: 9px; }
+    .home-plus { left: 43%; top: 46%; font-size: 2.4rem; }
+    .home-layer { right: 6%; bottom: 18%; }
+    .home-layer strong { font-size: 2.6rem; }
+    .home-line { left: 6%; right: 6%; }
+    .time-change--before { left: 6%; top: 14%; }
+    .time-change--after { right: 6%; bottom: 18%; }
+    .time-change s,
+    .time-change strong { font-size: 3.15rem; }
+    .generic-mark { font-size: 2.45rem; }
+    .time-change__line { left: 6%; right: 6%; }
+    .time-change__method { left: 6%; max-width: 75%; }
+    .ribbon { width: 76%; }
+    .repair-copy--left { left: 6%; top: 8%; }
+    .repair-copy--right { right: 6%; bottom: 8%; }
+    .repair-copy strong { font-size: 1.25rem; }
+  }
+
+</style>

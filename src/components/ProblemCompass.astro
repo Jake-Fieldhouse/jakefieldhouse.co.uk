@@ -1,0 +1,382 @@
+---
+import { ArrowUpRight } from '@lucide/astro';
+import { serviceRoutes } from '../data/services';
+---
+
+<section class="range" id="range" aria-labelledby="range-title">
+  <div class="range__inner">
+    <header class="range__header">
+      <h2 id="range-title">What are you trying to make work?</h2>
+      <div>
+        <p>You do not need a service name or a polished brief. Start with the nearest version of the problem.</p>
+        <a href="/services/">See the complete range <ArrowUpRight size={16} stroke-width={1.8} aria-hidden="true" /></a>
+      </div>
+    </header>
+
+    <div class="problem-compass" data-problem-compass data-active={serviceRoutes[0].id}>
+      <div class="problem-compass__tabs" role="tablist" aria-label="Types of problem" aria-orientation="vertical">
+        {serviceRoutes.map((route, index) => (
+          <button
+            id={`route-tab-${route.id}`}
+            type="button"
+            role="tab"
+            aria-selected={index === 0 ? 'true' : 'false'}
+            aria-controls={`route-panel-${route.id}`}
+            tabindex={index === 0 ? 0 : -1}
+            data-route-tab={route.id}
+          >
+            <strong>{route.label}</strong>
+          </button>
+        ))}
+      </div>
+
+      <div class="problem-compass__stage">
+        {serviceRoutes.map((route, index) => (
+          <div
+            id={`route-panel-${route.id}`}
+            class="problem-compass__panel"
+            role="tabpanel"
+            aria-labelledby={`route-tab-${route.id}`}
+            tabindex="0"
+            hidden={index !== 0}
+            data-route-panel={route.id}
+          >
+            <h3>{route.homepageTitle}</h3>
+            <p>{route.description}</p>
+            <ul aria-label="Examples">
+              {route.services.map((service) => <li>{service}</li>)}
+            </ul>
+            <a href="/contact/">
+              {route.contactLabel}
+              <ArrowUpRight size={18} stroke-width={1.8} aria-hidden="true" />
+            </a>
+          </div>
+        ))}
+      </div>
+
+      <button class="problem-compass__return" type="button" data-return-to-scene>Back to the overview</button>
+    </div>
+  </div>
+</section>
+
+<script>
+  const compass = document.querySelector('[data-problem-compass]');
+
+  if (compass instanceof HTMLElement) {
+    const tabs = Array.from(compass.querySelectorAll('[data-route-tab]'));
+    const panels = Array.from(compass.querySelectorAll('[data-route-panel]'));
+    let activeIndex = 0;
+    let changing = false;
+
+    const activate = async (nextIndex: number, moveFocus = false) => {
+      if (changing || nextIndex === activeIndex || nextIndex < 0 || nextIndex >= tabs.length) return;
+      const currentPanel = panels[activeIndex];
+      const nextPanel = panels[nextIndex];
+      const currentTab = tabs[activeIndex];
+      const nextTab = tabs[nextIndex];
+
+      if (!(currentPanel instanceof HTMLElement) || !(nextPanel instanceof HTMLElement)) return;
+      if (!(currentTab instanceof HTMLElement) || !(nextTab instanceof HTMLElement)) return;
+
+      changing = true;
+      currentTab.setAttribute('aria-selected', 'false');
+      currentTab.setAttribute('tabindex', '-1');
+      nextTab.setAttribute('aria-selected', 'true');
+      nextTab.setAttribute('tabindex', '0');
+
+      await currentPanel.animate(
+        [{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(-8px)' }],
+        { duration: 120, easing: 'ease-in', fill: 'forwards' }
+      ).finished;
+
+      currentPanel.hidden = true;
+      currentPanel.getAnimations().forEach((animation) => animation.cancel());
+      nextPanel.hidden = false;
+      compass.dataset.active = nextTab.dataset.routeTab || '';
+
+      await nextPanel.animate(
+        [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'translateY(0)' }],
+        { duration: 220, easing: 'cubic-bezier(.2,.75,.2,1)', fill: 'forwards' }
+      ).finished;
+      nextPanel.getAnimations().forEach((animation) => animation.cancel());
+
+      activeIndex = nextIndex;
+      changing = false;
+      window.dispatchEvent(new CustomEvent('jf:route-change', {
+        detail: { id: nextTab.dataset.routeTab || '', source: 'compass' }
+      }));
+      if (moveFocus) nextTab.focus();
+    };
+
+    window.addEventListener('jf:route-change', (event) => {
+      const detail = (event as CustomEvent<{ id?: string; source?: string }>).detail;
+      if (!detail?.id || detail.source === 'compass') return;
+      const nextIndex = tabs.findIndex((tab) => tab.getAttribute('data-route-tab') === detail.id);
+      if (nextIndex >= 0) activate(nextIndex, detail.source === 'hero' || detail.source === 'hero-state');
+    });
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => activate(index));
+      tab.addEventListener('keydown', (event) => {
+        if (!(event instanceof KeyboardEvent)) return;
+        if (!['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
+        event.preventDefault();
+        let nextIndex = activeIndex;
+        if (event.key === 'ArrowDown' || event.key === 'ArrowRight') nextIndex = (activeIndex + 1) % tabs.length;
+        if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') nextIndex = (activeIndex - 1 + tabs.length) % tabs.length;
+        if (event.key === 'Home') nextIndex = 0;
+        if (event.key === 'End') nextIndex = tabs.length - 1;
+        activate(nextIndex, true);
+      });
+    });
+
+    document.querySelector('[data-return-to-scene]')?.addEventListener('click', () => {
+      window.dispatchEvent(new CustomEvent('jf:scene-reset'));
+    });
+  }
+</script>
+
+<style>
+  .range {
+    position: relative;
+    z-index: 4;
+    background: var(--paper);
+    color: #11110f;
+  }
+
+  .range__inner {
+    width: min(var(--max), calc(100% - (var(--gutter) * 2)));
+    margin: 0 auto;
+    padding: 118px 0 122px;
+  }
+
+  .range__header {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(280px, 0.42fr);
+    gap: 84px;
+    align-items: end;
+    margin-bottom: 72px;
+  }
+
+  .range__header h2 {
+    max-width: 700px;
+    margin: 0;
+    font-size: 4.15rem;
+    line-height: 0.94;
+  }
+
+  .range__header > div p {
+    margin-bottom: 24px;
+    color: var(--paper-muted);
+    line-height: 1.65;
+  }
+
+  .range__header > div a,
+  .problem-compass__panel > a {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid #a9491a;
+    padding-bottom: 5px;
+    color: #20201e;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+
+  .problem-compass__return {
+    grid-column: 1 / -1;
+    justify-self: end;
+    border: 0;
+    border-top: 1px solid rgba(16, 16, 16, 0.16);
+    padding: 18px 0 0;
+    background: transparent;
+    color: #6d6d67;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .problem-compass__return:hover,
+  .problem-compass__return:focus-visible { color: #11110f; }
+
+  .problem-compass {
+    min-height: 480px;
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    border-top: 1px solid rgba(16, 16, 16, 0.24);
+    border-bottom: 1px solid rgba(16, 16, 16, 0.24);
+  }
+
+  .problem-compass__tabs {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-right: 1px solid rgba(16, 16, 16, 0.16);
+    padding: 24px 0;
+  }
+
+  .problem-compass__tabs button {
+    min-height: 62px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    border: 0;
+    padding: 0 30px;
+    background: transparent;
+    color: #6d6d67;
+    text-align: left;
+    cursor: pointer;
+    transition: color 160ms ease;
+  }
+
+  .problem-compass__tabs button::before {
+    content: "";
+    width: 14px;
+    height: 1px;
+    position: absolute;
+    left: 0;
+    background: transparent;
+    transition: width 180ms ease, background 180ms ease;
+  }
+
+  .problem-compass__tabs button strong {
+    color: inherit;
+    font-size: 0.98rem;
+    font-weight: 600;
+  }
+
+  .problem-compass__tabs button:hover,
+  .problem-compass__tabs button[aria-selected="true"] {
+    color: #11110f;
+  }
+
+  .problem-compass__tabs button[aria-selected="true"]::before {
+    width: 20px;
+    background: #a9491a;
+  }
+
+  .problem-compass__stage {
+    min-height: 480px;
+    display: grid;
+    align-items: center;
+    padding: 56px 0 56px 76px;
+  }
+
+  .problem-compass__panel {
+    max-width: 720px;
+    outline: 0;
+  }
+
+  .problem-compass__panel[hidden] { display: none; }
+
+  .problem-compass__panel h3 {
+    max-width: 680px;
+    margin-bottom: 22px;
+    font-size: 3.25rem;
+    line-height: 0.97;
+  }
+
+  .problem-compass__panel > p {
+    max-width: 640px;
+    margin-bottom: 28px;
+    color: #52524d;
+    font-size: 1.02rem;
+    line-height: 1.68;
+  }
+
+  .problem-compass__panel ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+    padding: 0;
+    margin: 0 0 34px;
+    list-style: none;
+  }
+
+  .problem-compass__panel li {
+    color: #62625d;
+    font-size: 0.8rem;
+  }
+
+  .problem-compass__panel li::before {
+    content: "/";
+    margin-right: 8px;
+    color: #a9491a;
+  }
+
+  @media (max-width: 900px) {
+    .range__header { grid-template-columns: 1fr; gap: 26px; }
+    .range__header h2 { font-size: 3.6rem; }
+    .problem-compass { grid-template-columns: 220px 1fr; }
+    .problem-compass__stage { padding-left: 44px; }
+    .problem-compass__panel h3 { font-size: 2.85rem; }
+  }
+
+  @media (max-width: 700px) {
+    .range__inner {
+      width: min(100% - 28px, var(--max));
+      padding: 88px 0 94px;
+    }
+
+    .range__header { margin-bottom: 50px; }
+    .range__header h2 { font-size: 3rem; }
+
+    .problem-compass {
+      min-height: 0;
+      display: block;
+      border-bottom: 0;
+    }
+
+    .problem-compass__tabs {
+      overflow-x: auto;
+      display: flex;
+      flex-direction: row;
+      justify-content: flex-start;
+      border-right: 0;
+      border-bottom: 1px solid rgba(16, 16, 16, 0.18);
+      padding: 0;
+      scrollbar-width: none;
+    }
+
+    .problem-compass__tabs::-webkit-scrollbar { display: none; }
+
+    .problem-compass__tabs button {
+      min-width: max-content;
+      min-height: 56px;
+      flex: 0 0 auto;
+      padding: 0 18px;
+    }
+
+    .problem-compass__tabs button:first-child { padding-left: 0; }
+
+    .problem-compass__tabs button::before {
+      width: 0;
+      height: 2px;
+      left: 18px;
+      right: 18px;
+      bottom: -1px;
+    }
+
+    .problem-compass__tabs button:first-child::before { left: 0; }
+    .problem-compass__tabs button[aria-selected="true"]::before { width: auto; }
+
+    .problem-compass__stage {
+      min-height: 0;
+      padding: 46px 0 28px;
+    }
+
+    .problem-compass__return {
+      width: 100%;
+      justify-self: stretch;
+      text-align: left;
+    }
+
+    .problem-compass__panel h3 { font-size: 2.55rem; }
+  }
+
+  @media (max-width: 390px) {
+    .range__header h2 { font-size: 2.65rem; }
+    .problem-compass__panel h3 { font-size: 2.2rem; }
+    .problem-compass__panel > p { font-size: 0.96rem; }
+  }
+</style>

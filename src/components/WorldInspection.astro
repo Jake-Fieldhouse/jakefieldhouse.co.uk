@@ -1,0 +1,23 @@
+---
+import { Plus } from '@lucide/astro';
+import { publishedCaseStudies } from '../data/work';
+import { worldZones, type WorldZone } from '../data/world';
+interface Props { zone: WorldZone }
+const { zone } = Astro.props;
+const record = worldZones.find(item => item.id === zone)!;
+const work = publishedCaseStudies.find(item => item.slug === record.caseSlug)!;
+const next = zone === 'repair'
+  ? { href: '/?enquiry=repair#equipment', label: 'Ask about a repair' }
+  : zone === 'reuse'
+  ? { href: '/?enquiry=surplus#equipment', label: 'Tell me about your equipment' }
+  : { href: '#background', label: 'Experience & CV' };
+---
+<details class="world-inspection" id={zone + '-inspection'} data-world-inspection={zone}>
+  <summary><span>{record.inspect}</span><span class="world-inspection__toggle"><span class="world-inspection__close-label">Close</span><Plus size={17} aria-hidden="true" /></span></summary>
+  <div class="world-inspection__body">
+    <div class="world-inspection__heading"><p>{work.homepage.context}</p></div>
+    <h3>{work.homepage.title}</h3>
+    <p>{work.homepage.summary}</p>
+    <div class="world-inspection__links"><a href={'#' + work.slug}>Read the work</a><a href={next.href}>{next.label}</a></div>
+  </div>
+</details>
